@@ -64,7 +64,7 @@ p { line-height: 1.5; }
 .linha .campo { flex: 1; min-width: 180px; margin: 0; }
 .linha .campo-busca { flex: 0 1 220px; min-width: 160px; }
 .linha-topo .campo { flex: 0 1 260px; min-width: 180px; }
-.linha-topo { margin-bottom: 24px; }
+.linha-topo { margin-bottom: 48px; }
 .linha-topo .campo-busca { margin-left: 32px; }
 .linha-topo .campo-criar { flex: 0 1 340px; min-width: 280px; }
 .grupo-criar { display: flex; align-items: stretch; }
