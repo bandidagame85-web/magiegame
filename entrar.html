@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Entrar — MagieGame</title>
 <link rel="stylesheet" href="styles.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-js.js"></script>
 <script src="supabase-config.js"></script>
 <style>
   body { background: linear-gradient(160deg, #4c1d95 0%, #7c3aed 55%, #a855f7 100%); min-height: 100vh; }
@@ -59,8 +59,12 @@ const configurado = cfg.SUPABASE_URL && cfg.SUPABASE_URL.indexOf('COLOQUE_AQUI')
   && cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_ANON_KEY.indexOf('COLOQUE_AQUI') === -1;
 
 let supabase = null;
-if (configurado) {
-  supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+try {
+  if (configurado && window.supabase) {
+    supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  }
+} catch (err) {
+  supabase = null;
 }
 
 function mostrarErro(id, msg) {
