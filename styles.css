@@ -63,11 +63,7 @@ p { line-height: 1.5; }
 .linha { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
 .linha .campo { flex: 1; min-width: 180px; }
 .linha .campo-busca { flex: 0 1 220px; min-width: 160px; }
-.topo-galerias { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; margin-bottom: 6px; }
-.topo-galerias h1 { margin: 0; white-space: nowrap; }
-.topo-galerias .linha { flex: 1; min-width: 320px; }
-.topo-galerias .linha .campo { flex: 0 1 260px; min-width: 180px; }
-.topo-galerias .linha .campo-busca { flex: 0 1 200px; min-width: 150px; }
+.linha-topo .campo { flex: 0 1 260px; min-width: 180px; }
 .caixa { background: var(--branco); border: 1px solid #e3d9f7; border-radius: 12px; padding: 20px; max-width: 520px; margin: 20px auto; box-shadow: 0 4px 16px rgba(76, 29, 149, .12); }
 .erro { background: #fdecea; color: #a00; border: 1px solid #f5c6cb; border-radius: 6px; padding: 10px; margin: 10px 0; display: none; }
 .aviso { background: #fff3cd; border: 1px solid #ffe08a; border-radius: 6px; padding: 12px; margin: 12px 0; }
@@ -112,8 +108,6 @@ p { line-height: 1.5; }
 .link-linha label { font-size: 13px; font-weight: bold; display: block; margin-bottom: 4px; }
 
 /* Rodapé */
-.rodape { text-align: center; color: var(--cinza); font-size: 13px; padding: 24px 12px; }
-.rodape a { color: var(--roxo); margin: 0 6px; font-size: 16px; font-weight: bold; }
 .hero { background: linear-gradient(135deg, var(--roxo-escuro), var(--roxo), var(--roxo-claro)); color: #fff; border: none; border-radius: 12px; padding: 28px 20px; text-align: center; margin: 20px 0; box-shadow: 0 4px 16px rgba(76, 29, 149, .30); }
 .hero h1 { font-size: 32px; color: #fff; }
 .vazio { text-align: center; color: var(--cinza); padding: 30px 10px; }

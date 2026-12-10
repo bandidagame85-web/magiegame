@@ -35,20 +35,18 @@
 
   <!-- TELA 1: MINHAS IMAGENS -->
   <section id="tela-galerias">
-    <button class="btn" id="btn-premium-topo">Fazer upgrade para Premium</button>
-    <div class="topo-galerias">
-      <h1>Minhas imagens</h1>
-      <div class="linha">
-        <div class="campo">
-          <label for="nome-galeria">Nome da pasta</label>
-          <input id="nome-galeria" type="text" placeholder="Nome da pasta">
-        </div>
-        <button class="btn" id="btn-criar-galeria">Criar pasta</button>
-        <div class="campo campo-busca">
-          <label for="busca-galeria">Buscar pasta</label>
-          <input id="busca-galeria" type="search" placeholder="Buscar pasta…">
-        </div>
+    <h1>Minhas imagens</h1>
+    <div class="linha linha-topo">
+      <div class="campo">
+        <label for="nome-galeria">Nome da pasta</label>
+        <input id="nome-galeria" type="text" placeholder="Nome da pasta">
       </div>
+      <button class="btn" id="btn-criar-galeria">Criar pasta</button>
+      <div class="campo campo-busca">
+        <label for="busca-galeria">Buscar pasta</label>
+        <input id="busca-galeria" type="search" placeholder="Buscar pasta…">
+      </div>
+      <button class="btn" id="btn-premium-topo">Fazer upgrade para Premium</button>
     </div>
 
     <div class="grade" id="grade-galerias"></div>
@@ -73,12 +71,6 @@
     <p class="vazio" id="vazio-imagens" style="display:none">Esta galeria ainda não tem imagens. Clique em “Enviar” para subir a primeira.</p>
   </section>
 </main>
-
-<footer class="rodape">
-  <a href="#" id="rodape-enviar">Enviar</a> · <a href="#" id="rodape-enviar-url">Enviar via URL</a> ·
-  <a href="#" id="rodape-minhas">Minhas imagens</a><br>
-  © 2026 FotoMagia — Hospedagem de imagens simplificada.
-</footer>
 
 <!-- MODAL: ENVIAR -->
 <div class="modal" id="modal-enviar">

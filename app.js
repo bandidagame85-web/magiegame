@@ -269,17 +269,6 @@ document.querySelectorAll('.modal').forEach(function (m) {
 $('menu-enviar').addEventListener('click', function (e) { e.preventDefault(); abrirEnvio(); });
 $('btn-enviar').addEventListener('click', abrirEnvio);
 
-// Links do rodapé: abrem as mesmas coisas do menu, sem voltar para a página principal
-$('rodape-enviar').addEventListener('click', function (e) { e.preventDefault(); abrirEnvio(); });
-$('rodape-enviar-url').addEventListener('click', function (e) { e.preventDefault(); abrirUrl(); });
-$('rodape-minhas').addEventListener('click', function (e) {
-  e.preventDefault();
-  galeriaAtual = null;
-  $('tela-galeria').style.display = 'none';
-  $('tela-galerias').style.display = 'block';
-  carregarGalerias();
-});
-
 // Preenche a lista de pastas dentro da janelinha de envio (para escolher onde a imagem vai)
 function preencherSelectGaleria(selectId, selecionada) {
   const sel = $(selectId);
