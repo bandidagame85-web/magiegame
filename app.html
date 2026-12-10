@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minhas imagens — FotoMagia</title>
   <link rel="icon" type="image/webp" href="icone-fotomagia.webp">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 <script src="supabase-js.js"></script>
 <script src="supabase-config.js"></script>
 </head>
@@ -37,11 +37,13 @@
   <section id="tela-galerias">
     <h1>Minhas imagens</h1>
     <div class="linha linha-topo">
-      <div class="campo">
+      <div class="campo campo-criar">
         <label for="nome-galeria">Nome da pasta</label>
-        <input id="nome-galeria" type="text" placeholder="Nome da pasta">
+        <div class="grupo-criar">
+          <input id="nome-galeria" type="text" placeholder="Nome da pasta">
+          <button class="btn" id="btn-criar-galeria">Criar pasta</button>
+        </div>
       </div>
-      <button class="btn" id="btn-criar-galeria">Criar pasta</button>
       <div class="campo campo-busca">
         <label for="busca-galeria">Buscar pasta</label>
         <input id="busca-galeria" type="search" placeholder="Buscar pasta…">

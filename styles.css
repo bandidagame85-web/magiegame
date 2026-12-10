@@ -65,6 +65,10 @@ p { line-height: 1.5; }
 .linha .campo-busca { flex: 0 1 220px; min-width: 160px; }
 .linha-topo .campo { flex: 0 1 260px; min-width: 180px; }
 .linha-topo .campo-busca { margin-left: 32px; }
+.linha-topo .campo-criar { flex: 0 1 340px; min-width: 280px; }
+.grupo-criar { display: flex; align-items: stretch; }
+.grupo-criar input { width: auto; flex: 1; min-width: 0; border-radius: 8px 0 0 8px; border-right: none; }
+.grupo-criar .btn { flex: none; border-radius: 0 8px 8px 0; white-space: nowrap; }
 .caixa { background: var(--branco); border: 1px solid #e3d9f7; border-radius: 12px; padding: 20px; max-width: 520px; margin: 20px auto; box-shadow: 0 4px 16px rgba(76, 29, 149, .12); }
 .erro { background: #fdecea; color: #a00; border: 1px solid #f5c6cb; border-radius: 6px; padding: 10px; margin: 10px 0; display: none; }
 .aviso { background: #fff3cd; border: 1px solid #ffe08a; border-radius: 6px; padding: 12px; margin: 12px 0; }
