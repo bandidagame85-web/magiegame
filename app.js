@@ -259,6 +259,13 @@ $('btn-compartilhar-galeria').addEventListener('click', function () {
 function abrirModal(id) { $(id).classList.add('aberto'); }
 function fecharModal(id) { $(id).classList.remove('aberto'); }
 
+// Clicar fora da caixinha fecha ela (vale para todas as janelinhas)
+document.querySelectorAll('.modal').forEach(function (m) {
+  m.addEventListener('click', function (e) {
+    if (e.target === m) m.classList.remove('aberto');
+  });
+});
+
 $('menu-enviar').addEventListener('click', function (e) { e.preventDefault(); abrirEnvio(); });
 $('btn-enviar').addEventListener('click', abrirEnvio);
 
