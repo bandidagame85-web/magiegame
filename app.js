@@ -1,5 +1,5 @@
 // ============================================================
-// Magie Game — aplicativo (Minhas imagens)
+// MagieGame — aplicativo (Minhas imagens)
 // Usa Supabase Auth + Postgres + Storage.
 // ============================================================
 const cfg = window.MAGIE_GAME_CONFIG || {};

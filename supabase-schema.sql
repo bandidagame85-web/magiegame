@@ -1,5 +1,5 @@
 -- ============================================================
--- Magie Game — Banco de dados (Supabase / Postgres)
+-- MagieGame — Banco de dados (Supabase / Postgres)
 -- ============================================================
 -- COMO USAR:
 -- 1. No painel do Supabase, abra o "SQL Editor".

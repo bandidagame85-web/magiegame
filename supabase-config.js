@@ -1,5 +1,5 @@
 // ============================================================
-// Magie Game — Configuração do Supabase
+// MagieGame — Configuração do Supabase
 // ============================================================
 // COMO PREENCHER (passo a passo no README.md):
 // 1. Crie o projeto no Supabase (grátis).

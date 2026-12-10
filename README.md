@@ -1,4 +1,4 @@
-# Magie Game — Colocar online (grátis, para testar)
+# MagieGame — Colocar online (grátis, para testar)
 
 Site de hospedagem de imagens igual ao Postimages, com conta de verdade:
 cada pessoa cria sua conta com e-mail e senha, guarda as imagens nas
@@ -24,7 +24,7 @@ precisar instalar nada para programar. É só seguir os passos abaixo.
 - [ ] **Não precisa de cartão de crédito** para o plano grátis dos dois.
 
 > **Nunca mande sua senha para ninguém** — nem para quem fez o site.
-> As senhas do Magie Game ficam guardadas pelo Supabase, criptografadas.
+> As senhas do MagieGame ficam guardadas pelo Supabase, criptografadas.
 > Ninguém consegue ver a senha de ninguém.
 
 ---
@@ -37,7 +37,7 @@ precisar instalar nada para programar. É só seguir os passos abaixo.
    “Continue with GitHub” e autorize) ou crie com e-mail e senha.
 4. Clique em **New project**.
 5. Preencha:
-   - **Name:** `magie-game`
+   - **Name:** `magiegame`
    - **Database Password:** crie uma senha forte e **guarde num lugar
      seguro** (é a senha do banco, não é a senha do site).
    - **Region:** escolha a mais perto do Brasil (ex.: São Paulo, se aparecer;
@@ -45,7 +45,7 @@ precisar instalar nada para programar. É só seguir os passos abaixo.
 6. Clique em **Create new project** e espere 1 ou 2 minutinhos — ele vai
    criar o banco de dados.
 
-Pronto. Você está dentro do painel do projeto `magie-game`.
+Pronto. Você está dentro do painel do projeto `magiegame`.
 
 ## Passo 2 — Criar as tabelas (rodar o SQL)
 
@@ -101,7 +101,7 @@ Só confira:
 
 1. No GitHub (logada como **bandidagame85-web**), clique em **New repository**
    (botão “Criar novo…” → “Novo repositório”).
-2. Nome: **`magie-game`** (tudo minúsculo, sem espaço).
+2. Nome: **`magiegame`** (tudo minúsculo, sem espaço).
 3. Deixe como **Public** e clique em **Create repository**.
 4. Na página do repositório novo, clique em **“uploading an existing file”**
    (ou “Add file” → “Upload files”).
@@ -111,7 +111,7 @@ Só confira:
    `vercel.json`, `.gitignore`.
 6. Clique em **Commit changes**.
 
-Pronto: o código do Magie Game agora está no seu GitHub.
+Pronto: o código do MagieGame agora está no seu GitHub.
 
 ## Passo 6 — Colocar no ar na Vercel
 
@@ -119,13 +119,13 @@ Pronto: o código do Magie Game agora está no seu GitHub.
 2. Entre com **Continue with GitHub** (use a conta bandidagame85-web)
    e autorize a Vercel a ver seus repositórios.
 3. Clique em **Add New… → Project**.
-4. Escolha o repositório **`magie-game`** e clique em **Import**.
+4. Escolha o repositório **`magiegame`** e clique em **Import**.
 5. Não precisa mudar nada: o projeto não tem passo de build.
    Deixe o “Framework Preset” como está (Other) e clique em **Deploy**.
 6. Espere 1 minutinho. Quando aparecer “Congratulations!”, clique no
    endereço que a Vercel deu — algo como
-   `https://magie-game-seu-nome.vercel.app`.
-   **Esse é o endereço público do Magie Game.**
+   `https://magiegame-seu-nome.vercel.app`.
+   **Esse é o endereço público do MagieGame.**
 
 > Cada vez que você subir um arquivo novo no GitHub, a Vercel
 > atualiza o site sozinha em 1 minutinho.
@@ -141,7 +141,7 @@ Pronto: o código do Magie Game agora está no seu GitHub.
    entre com o mesmo e-mail e senha — suas galerias e imagens
    têm que estar lá.
 
-Se aparecer, funcionou: o Magie Game está público, com conta de verdade.
+Se aparecer, funcionou: o MagieGame está público, com conta de verdade.
 
 ---
 
@@ -193,4 +193,4 @@ Se aparecer, funcionou: o Magie Game está público, com conta de verdade.
 ---
 
 Feito para a Marilia, em português, passo a passo, do zero.
-Boa sorte com o Magie Game!
+Boa sorte com o MagieGame!
