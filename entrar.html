@@ -40,6 +40,16 @@
     <p class="sub">Digite seu e-mail e sua senha para ver suas imagens.</p>
     <div class="erro" id="erro-login"></div>
     <p id="status-login" style="text-align:center;color:#fff;font-size:13px;background:rgba(0,0,0,.35);padding:6px;border-radius:6px">v5</p>
+    <div id="caixa-nova-senha" style="display:none">
+      <h1>Nova senha</h1>
+      <p class="sub">Digite sua nova senha para entrar no FotoMagia.</p>
+      <div class="erro" id="erro-nova-senha"></div>
+      <div class="campo">
+        <label for="nova-senha">Nova senha</label>
+        <input id="nova-senha" type="password" placeholder="Nova senha (mínimo 6 letras/números)" required minlength="6">
+      </div>
+      <button class="btn-entrar" type="button" id="btn-nova-senha">Salvar nova senha</button>
+    </div>
     <form id="form-login">
       <div class="campo">
         <label for="login-email">E-mail</label>
@@ -125,6 +135,27 @@ async function entrar() {
 }
 
 document.getElementById('btn-entrar').addEventListener('click', entrar);
+
+// Veio do link de recuperação de senha do e-mail? Mostra a troca de senha.
+if (window.location.hash.indexOf('type=recovery') !== -1) {
+  document.getElementById('form-login').style.display = 'none';
+  document.getElementById('caixa-nova-senha').style.display = 'block';
+}
+document.getElementById('btn-nova-senha').addEventListener('click', async function () {
+  const novaSenha = document.getElementById('nova-senha').value;
+  if (!novaSenha || novaSenha.length < 6) return mostrarErro('erro-nova-senha', 'A nova senha precisa ter no mínimo 6 letras ou números.');
+  const botao = document.getElementById('btn-nova-senha');
+  botao.disabled = true;
+  botao.textContent = 'Salvando... aguarde';
+  await sb.auth.getSession();
+  const r = await sb.auth.updateUser({ password: novaSenha });
+  if (r.error) {
+    botao.disabled = false;
+    botao.textContent = 'Salvar nova senha';
+    return mostrarErro('erro-nova-senha', 'Não deu para trocar a senha: ' + r.error.message);
+  }
+  window.location.href = 'app.html';
+});
 
 document.getElementById('link-esqueci').addEventListener('click', async function (e) {
   e.preventDefault();
