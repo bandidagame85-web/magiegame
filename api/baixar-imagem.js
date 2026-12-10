@@ -6,7 +6,12 @@ module.exports = async function (req, res) {
   const url = req.query.url;
   if (!url || !/^https?:\/\//i.test(url)) return res.status(400).send('URL inválida.');
   try {
-    const r = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'MagieGame/1.0' } });
+    // Alguns sites (ex.: Photobucket) mandam a imagem com marca d'água quando o
+    // pedido vem sem origem; avisando que o pedido veio do próprio site, eles
+    // mandam a imagem limpa, igual aparece no navegador.
+    let origem = '';
+    try { origem = new URL(url).origin; } catch (e) { origem = ''; }
+    const r = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'MagieGame/1.0', 'Referer': origem || 'https://magiegame.vercel.app/' } });
     if (!r.ok) return res.status(502).send('Não consegui baixar essa imagem.');
     const tipo = r.headers.get('content-type') || '';
     if (tipo.indexOf('image/') !== 0) return res.status(400).send('Esse link não é uma imagem.');
