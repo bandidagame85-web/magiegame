@@ -39,7 +39,7 @@
        entrar de novo, de qualquer computador, suas imagens vão estar lá.</p>
     <p>
       <a class="btn" href="#criar-conta">Criar conta grátis</a>
-      <a class="btn btn-secundario" href="#entrar">Já tenho conta — Entrar</a>
+      <a class="btn btn-secundario" href="entrar.html">Já tenho conta — Entrar</a>
     </p>
   </section>
 
@@ -47,7 +47,7 @@
     <h2>Criar conta</h2>
     <p>Cada pessoa tem sua própria conta. Suas imagens só aparecem para você.</p>
     <div class="erro" id="erro-cadastro"></div>
-    <div class="sucesso" id="ok-cadastro">Conta criada! Olhe seu e-mail para confirmar, depois entre abaixo.</div>
+    <div class="sucesso" id="ok-cadastro">Conta criada! Agora <a href="entrar.html">entre aqui</a> com seu e-mail e sua senha.</div>
     <form id="form-cadastro">
       <div class="campo">
         <label for="cad-nome">Seu nome</label>
@@ -65,23 +65,6 @@
       <button class="btn" type="submit" id="btn-cadastro">Criar minha conta</button>
       <p id="carregando-cadastro" style="display:none">Criando sua conta... aguarde, pode demorar uns 20 segundos. Não clique de novo.</p>
     </form>
-  </div>
-
-  <div class="caixa" id="entrar">
-    <h2>Entrar</h2>
-    <div class="erro" id="erro-login"></div>
-    <form id="form-login">
-      <div class="campo">
-        <label for="login-email">E-mail</label>
-        <input id="login-email" type="email" required>
-      </div>
-      <div class="campo">
-        <label for="login-senha">Senha</label>
-        <input id="login-senha" type="password" required>
-      </div>
-      <button class="btn" type="submit">Entrar</button>
-    </form>
-    <p><a href="#" id="link-esqueci">Esqueci minha senha</a></p>
   </div>
 
   <section>
@@ -174,27 +157,6 @@ document.getElementById('form-cadastro').addEventListener('submit', async functi
   if (r.error) return mostrarErro('erro-cadastro', 'Não deu para criar a conta: ' + r.error.message + ' Se for limite de e-mail, espere um pouco e tente de novo.');
   document.getElementById('ok-cadastro').style.display = 'block';
   document.getElementById('erro-cadastro').style.display = 'none';
-});
-
-document.getElementById('form-login').addEventListener('submit', async function (e) {
-  e.preventDefault();
-  if (!supabase) return mostrarErro('erro-login', 'O site ainda não foi configurado no Supabase. Veja o README.md.');
-  const email = document.getElementById('login-email').value.trim();
-  const senha = document.getElementById('login-senha').value;
-  const r = await supabase.auth.signInWithPassword({ email: email, password: senha });
-  if (r.error) return mostrarErro('erro-login', 'Não consegui entrar: ' + r.error.message + ' Confira o e-mail e a senha.');
-  window.location.href = 'app.html';
-});
-
-document.getElementById('link-esqueci').addEventListener('click', async function (e) {
-  e.preventDefault();
-  const email = document.getElementById('login-email').value.trim();
-  if (!email) return mostrarErro('erro-login', 'Digite seu e-mail no campo acima e clique de novo em “Esqueci minha senha”.');
-  if (!supabase) return mostrarErro('erro-login', 'O site ainda não foi configurado no Supabase.');
-  const r = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/index.html' });
-  if (r.error) return mostrarErro('erro-login', r.error.message);
-  mostrarErro('erro-login', 'Enviamos um link de recuperação para seu e-mail. Olhe a caixa de entrada (e o spam).');
-  document.getElementById('erro-login').style.background = '#d4edda';
 });
 </script>
 </body>
