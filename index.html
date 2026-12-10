@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MagieGame — Hospedagem de imagens</title>
 <link rel="stylesheet" href="styles.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-js.js"></script>
 <script src="supabase-config.js"></script>
 </head>
 <body>
@@ -101,9 +101,13 @@ const configurado = cfg.SUPABASE_URL && cfg.SUPABASE_URL.indexOf('COLOQUE_AQUI')
   && cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_ANON_KEY.indexOf('COLOQUE_AQUI') === -1;
 
 let supabase = null;
-if (configurado) {
-  supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-} else {
+try {
+  if (configurado && window.supabase) {
+    supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  } else {
+    document.getElementById('aviso-config').style.display = 'block';
+  }
+} catch (err) {
   document.getElementById('aviso-config').style.display = 'block';
 }
 
