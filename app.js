@@ -42,9 +42,15 @@ function copiar(texto, botao) {
 
 if (!configurado) {
   $('aviso-config').style.display = 'block';
+} else if (!window.supabase) {
+  $('aviso-config').style.display = 'block';
 } else {
-  supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-  iniciar();
+  try {
+    supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    iniciar();
+  } catch (err) {
+    $('aviso-config').style.display = 'block';
+  }
 }
 
 async function iniciar() {
