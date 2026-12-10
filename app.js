@@ -314,7 +314,8 @@ async function enviarArquivos(arquivos) {
   for (const arquivo of arquivos) {
     $('status-envio').textContent = 'Enviando ' + arquivo.name + '…';
     try {
-      const blob = maxLado ? await redimensionar(arquivo, maxLado) : arquivo;
+      // GIF animado não passa pelo redimensionar: o desenho congela no 1º quadro e mata a animação
+      const blob = (maxLado && arquivo.type !== 'image/gif') ? await redimensionar(arquivo, maxLado) : arquivo;
       const caminho = usuario.id + '/' + gid + '/' + Date.now() + '-' + nomeSeguro(arquivo.name);
       const up = await sb.storage.from('images').upload(caminho, blob, { contentType: arquivo.type || 'image/jpeg', upsert: false });
       if (up.error) throw new Error(up.error.message);
