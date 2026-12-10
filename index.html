@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magie Game — Hospedagem de imagens</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+</head>
+<body>
+
+<header class="topo">
+  <a class="logo" href="index.html">Magie <span>Game</span></a>
+  <nav>
+    <a href="index.html">Enviar</a>
+    <a href="index.html">Enviar via URL</a>
+    <a href="#" id="link-premium">Premium</a>
+    <a href="app.html">Minhas imagens</a>
+  </nav>
+  <div class="direita">
+    <span id="topo-usuario"></span>
+  </div>
+</header>
+
+<main class="conteudo">
+  <div id="aviso-config" class="aviso" style="display:none">
+    <strong>Site ainda não configurado.</strong><br>
+    Falta colocar a URL e a chave do Supabase no arquivo
+    <code>supabase-config.js</code>. Veja o passo a passo no
+    <code>README.md</code>. Sem isso, ninguém consegue criar conta.
+  </div>
+
+  <section class="hero">
+    <h1>Magie Game</h1>
+    <p><strong>Hospedagem de imagens simples, grátis para testar.</strong></p>
+    <p>Crie sua conta, crie uma pasta com o nome do que você vai guardar,
+       e encha aquela pasta de imagens. Depois é só deslogar — quando você
+       entrar de novo, de qualquer computador, suas imagens vão estar lá.</p>
+    <p>
+      <a class="btn" href="#criar-conta">Criar conta grátis</a>
+      <a class="btn btn-secundario" href="#entrar">Já tenho conta — Entrar</a>
+    </p>
+  </section>
+
+  <div class="caixa" id="criar-conta">
+    <h2>Criar conta</h2>
+    <p>Cada pessoa tem sua própria conta. Suas imagens só aparecem para você.</p>
+    <div class="erro" id="erro-cadastro"></div>
+    <div class="sucesso" id="ok-cadastro">Conta criada! Olhe seu e-mail para confirmar, depois entre abaixo.</div>
+    <form id="form-cadastro">
+      <div class="campo">
+        <label for="cad-nome">Seu nome</label>
+        <input id="cad-nome" type="text" placeholder="Ex.: Marilia" required>
+      </div>
+      <div class="campo">
+        <label for="cad-email">E-mail</label>
+        <input id="cad-email" type="email" placeholder="voce@exemplo.com" required>
+      </div>
+      <div class="campo">
+        <label for="cad-senha">Senha</label>
+        <input id="cad-senha" type="password" placeholder="Crie uma senha (mínimo 6 letras/números)" required minlength="6">
+        <small>Nunca compartilhe sua senha com ninguém — nem com quem fez o site.</small>
+      </div>
+      <button class="btn" type="submit">Criar minha conta</button>
+    </form>
+  </div>
+
+  <div class="caixa" id="entrar">
+    <h2>Entrar</h2>
+    <div class="erro" id="erro-login"></div>
+    <form id="form-login">
+      <div class="campo">
+        <label for="login-email">E-mail</label>
+        <input id="login-email" type="email" required>
+      </div>
+      <div class="campo">
+        <label for="login-senha">Senha</label>
+        <input id="login-senha" type="password" required>
+      </div>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+    <p><a href="#" id="link-esqueci">Esqueci minha senha</a></p>
+  </div>
+
+  <section>
+    <h2>Como funciona</h2>
+    <p><strong>1.</strong> Crie sua conta com e-mail e senha.<br>
+       <strong>2.</strong> Em “Minhas imagens”, crie uma galeria (uma pasta) com o nome do que vai guardar ali.<br>
+       <strong>3.</strong> Envie as imagens para dentro daquela galeria.<br>
+       <strong>4.</strong> Clique em “Compartilhar” numa imagem para copiar o link dela em 8 formatos diferentes.<br>
+       <strong>5.</strong> Quando terminar, clique em “Sair”. Suas imagens ficam guardadas na sua conta.</p>
+  </section>
+</main>
+
+<footer class="rodape">
+  <a href="index.html">Enviar</a> · <a href="index.html">Enviar via URL</a> ·
+  <a href="app.html">Minhas imagens</a> · <a href="#" id="link-premium2">Premium</a><br>
+  © 2026 Magie Game — Hospedagem de imagens simplificada.
+</footer>
+
+<!-- Modal Premium -->
+<div class="modal" id="modal-premium">
+  <div class="caixa-modal">
+    <h2>Premium</h2>
+    <p>Aqui no Magie Game, no plano gratuito para testar, tudo já é grátis:
+       criar conta, criar galerias e enviar imagens.</p>
+    <p>O limite do grátis é o espaço: no Supabase grátis são 1 GB para
+       guardar arquivos. Quando encher, é preciso aumentar o plano no Supabase.</p>
+    <button class="btn" onclick="document.getElementById('modal-premium').classList.remove('aberto')">Fechar</button>
+  </div>
+</div>
+
+<script>
+const cfg = window.MAGIE_GAME_CONFIG || {};
+const configurado = cfg.SUPABASE_URL && cfg.SUPABASE_URL.indexOf('COLOQUE_AQUI') === -1
+  && cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_ANON_KEY.indexOf('COLOQUE_AQUI') === -1;
+
+let supabase = null;
+if (configurado) {
+  supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+} else {
+  document.getElementById('aviso-config').style.display = 'block';
+}
+
+function mostrarErro(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function abrirPremium(e) {
+  if (e) e.preventDefault();
+  document.getElementById('modal-premium').classList.add('aberto');
+}
+document.getElementById('link-premium').addEventListener('click', abrirPremium);
+document.getElementById('link-premium2').addEventListener('click', abrirPremium);
+
+// Se já estiver logado, vai direto para o aplicativo
+if (supabase) {
+  supabase.auth.getSession().then(function (r) {
+    if (r.data && r.data.session) window.location.href = 'app.html';
+  });
+}
+
+document.getElementById('form-cadastro').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  if (!supabase) return mostrarErro('erro-cadastro', 'O site ainda não foi configurado no Supabase. Veja o README.md.');
+  const nome = document.getElementById('cad-nome').value.trim();
+  const email = document.getElementById('cad-email').value.trim();
+  const senha = document.getElementById('cad-senha').value;
+  const r = await supabase.auth.signUp({
+    email: email,
+    password: senha,
+    options: { data: { display_name: nome } }
+  });
+  if (r.error) return mostrarErro('erro-cadastro', 'Não deu para criar a conta: ' + r.error.message);
+  document.getElementById('ok-cadastro').style.display = 'block';
+  document.getElementById('erro-cadastro').style.display = 'none';
+});
+
+document.getElementById('form-login').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  if (!supabase) return mostrarErro('erro-login', 'O site ainda não foi configurado no Supabase. Veja o README.md.');
+  const email = document.getElementById('login-email').value.trim();
+  const senha = document.getElementById('login-senha').value;
+  const r = await supabase.auth.signInWithPassword({ email: email, password: senha });
+  if (r.error) return mostrarErro('erro-login', 'Não consegui entrar: ' + r.error.message + ' Confira o e-mail e a senha.');
+  window.location.href = 'app.html';
+});
+
+document.getElementById('link-esqueci').addEventListener('click', async function (e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim();
+  if (!email) return mostrarErro('erro-login', 'Digite seu e-mail no campo acima e clique de novo em “Esqueci minha senha”.');
+  if (!supabase) return mostrarErro('erro-login', 'O site ainda não foi configurado no Supabase.');
+  const r = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/index.html' });
+  if (r.error) return mostrarErro('erro-login', r.error.message);
+  mostrarErro('erro-login', 'Enviamos um link de recuperação para seu e-mail. Olhe a caixa de entrada (e o spam).');
+  document.getElementById('erro-login').style.background = '#d4edda';
+});
+</script>
+</body>
+</html>

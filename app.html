@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minhas imagens — Magie Game</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+</head>
+<body>
+
+<header class="topo">
+  <a class="logo" href="app.html">Magie <span>Game</span></a>
+  <nav>
+    <a href="#" id="menu-enviar">Enviar</a>
+    <a href="#" id="menu-enviar-url">Enviar via URL</a>
+    <a href="#" id="menu-premium">Premium</a>
+    <a href="app.html" class="ativo">Minhas imagens</a>
+  </nav>
+  <div class="direita">
+    <button class="nome-usuario" id="nome-usuario" title="Clique para trocar seu nome">Carregando…</button>
+    <button class="btn-sair" id="btn-sair">Sair</button>
+  </div>
+</header>
+
+<main class="conteudo">
+  <div id="aviso-config" class="aviso" style="display:none">
+    <strong>Site ainda não configurado.</strong> Falta colocar a URL e a chave
+    do Supabase no arquivo <code>supabase-config.js</code>. Veja o README.md.
+  </div>
+  <div class="erro" id="erro-app"></div>
+  <div class="sucesso" id="ok-app"></div>
+
+  <!-- TELA 1: MINHAS IMAGENS -->
+  <section id="tela-galerias">
+    <p class="migalha">Minhas imagens</p>
+    <button class="btn" id="btn-premium-topo">Fazer upgrade para Premium</button>
+    <h1>Minhas imagens</h1>
+
+    <div class="linha">
+      <div class="campo">
+        <label for="nome-galeria">Nome da galeria</label>
+        <input id="nome-galeria" type="text" placeholder="Ex.: Bandida, Roupas, Paredes…">
+      </div>
+      <button class="btn" id="btn-criar-galeria">Criar uma nova galeria</button>
+    </div>
+
+    <div class="barra-acoes">
+      <input type="search" id="busca-galeria" placeholder="Buscar galeria…">
+    </div>
+
+    <div class="grade" id="grade-galerias"></div>
+    <p class="vazio" id="vazio-galerias" style="display:none">Você ainda não tem nenhuma galeria. Crie uma acima para começar.</p>
+  </section>
+
+  <!-- TELA 2: DENTRO DA GALERIA -->
+  <section id="tela-galeria" style="display:none">
+    <p class="migalha"><a href="#" id="voltar-galerias">Minhas imagens</a> &gt; <span id="nome-galeria-atual"></span></p>
+    <h1><span id="titulo-galeria"></span> <small id="total-imagens"></small></h1>
+
+    <div class="barra-acoes">
+      <button class="btn" id="btn-enviar">Enviar</button>
+      <button class="btn btn-secundario" id="btn-compartilhar-galeria">Compartilhar</button>
+      <button class="btn btn-secundario" id="btn-baixar-galeria">Baixar galeria</button>
+      <button class="btn btn-secundario" id="btn-config-galeria">Configurações</button>
+      <button class="btn btn-perigo" id="btn-remover-galeria">Remover galeria</button>
+      <input type="search" id="busca-imagem" placeholder="Buscar imagem…">
+    </div>
+
+    <div class="grade" id="grade-imagens"></div>
+    <p class="vazio" id="vazio-imagens" style="display:none">Esta galeria ainda não tem imagens. Clique em “Enviar” para subir a primeira.</p>
+  </section>
+</main>
+
+<footer class="rodape">
+  <a href="app.html">Enviar</a> · <a href="app.html">Enviar via URL</a> ·
+  <a href="app.html">Minhas imagens</a><br>
+  © 2026 Magie Game — Hospedagem de imagens simplificada.
+</footer>
+
+<!-- MODAL: ENVIAR -->
+<div class="modal" id="modal-enviar">
+  <div class="caixa-modal">
+    <h2>Enviar imagens</h2>
+    <p>Galeria: <strong id="enviar-galeria-nome"></strong></p>
+    <div class="linha">
+      <div class="campo">
+        <label for="tamanho">Tamanho (redimensionar)</label>
+        <select id="tamanho">
+          <option value="64">64 × 64 (avatar)</option>
+          <option value="320">320 × 320</option>
+          <option value="640">640 × 640</option>
+          <option value="1024">1024 × 1024</option>
+          <option value="1920" selected>1920 × 1080 (Full HD)</option>
+          <option value="2560">2560 (2K)</option>
+          <option value="3840">3840 (4K)</option>
+          <option value="0">Não redimensionar (tamanho original)</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="validade">Validade</label>
+        <select id="validade">
+          <option value="">Sem prazo de validade</option>
+          <option value="3600">1 hora</option>
+          <option value="86400">1 dia</option>
+          <option value="604800">1 semana</option>
+          <option value="2592000">1 mês</option>
+          <option value="31536000">1 ano</option>
+        </select>
+      </div>
+    </div>
+    <div class="area-arrastar" id="area-arrastar">
+      Arraste as imagens aqui ou<br><br>
+      <button class="btn" type="button" id="btn-escolher">Escolha as imagens</button>
+      <input type="file" id="input-arquivos" accept="image/*" multiple hidden>
+    </div>
+    <p id="status-envio"></p>
+    <p style="text-align:right"><button class="btn btn-secundario" id="fechar-enviar">Fechar</button></p>
+  </div>
+</div>
+
+<!-- MODAL: ENVIAR VIA URL -->
+<div class="modal" id="modal-url">
+  <div class="caixa-modal">
+    <h2>Enviar via URL</h2>
+    <p>Cole o endereço de uma imagem da internet. Ela será baixada e guardada na sua galeria.</p>
+    <div class="campo">
+      <label for="input-url">Endereço da imagem (URL)</label>
+      <input id="input-url" type="url" placeholder="https://exemplo.com/foto.jpg">
+    </div>
+    <p id="status-url"></p>
+    <button class="btn" id="btn-enviar-url">Enviar</button>
+    <button class="btn btn-secundario" id="fechar-url">Fechar</button>
+  </div>
+</div>
+
+<!-- MODAL: CONFIGURAÇÕES DA IMAGEM -->
+<div class="modal" id="modal-imagem">
+  <div class="caixa-modal">
+    <h2>Configurações da imagem</h2>
+    <div class="campo">
+      <label for="img-nome">Nome</label>
+      <input id="img-nome" type="text">
+    </div>
+    <div class="campo">
+      <label for="img-descricao">Descrição</label>
+      <textarea id="img-descricao" rows="3"></textarea>
+    </div>
+    <div class="campo">
+      <label for="img-galeria">Galeria (mover para outra pasta)</label>
+      <select id="img-galeria"></select>
+    </div>
+    <div class="campo">
+      <label><input type="checkbox" id="img-capa"> Capa da galeria</label>
+    </div>
+    <button class="btn" id="btn-salvar-imagem">Salvar</button>
+    <button class="btn btn-perigo" id="btn-remover-imagem-modal">Remover</button>
+    <button class="btn btn-secundario" id="fechar-imagem">Fechar</button>
+  </div>
+</div>
+
+<!-- MODAL: COMPARTILHAR -->
+<div class="modal" id="modal-compartilhar">
+  <div class="caixa-modal">
+    <h2>Compartilhar</h2>
+    <p id="compartilhar-nome"></p>
+    <div id="links-compartilhar"></div>
+    <p style="text-align:right"><button class="btn" id="fechar-compartilhar">Fechar</button></p>
+  </div>
+</div>
+
+<!-- MODAL: PREMIUM -->
+<div class="modal" id="modal-premium">
+  <div class="caixa-modal">
+    <h2>Premium</h2>
+    <p>Aqui no Magie Game, no plano gratuito para testar, tudo já é grátis:
+       criar conta, criar galerias e enviar imagens.</p>
+    <p>O limite do grátis é o espaço: no Supabase grátis são 1 GB para
+       guardar arquivos. Quando encher, é preciso aumentar o plano no Supabase.</p>
+    <button class="btn" id="fechar-premium">Fechar</button>
+  </div>
+</div>
+
+<!-- VISUALIZADOR -->
+<div class="visualizador" id="visualizador">
+  <div class="topo-view">
+    <span id="view-nome"></span>
+    <span id="view-contador"></span>
+    <button class="botoes-view" id="view-fechar" style="background:#333;color:#fff;border:1px solid #666;border-radius:6px;padding:8px 14px">Fechar (Esc)</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;justify-content:center;flex:1;min-height:0">
+    <button class="seta" id="view-anterior" title="Anterior">‹</button>
+    <img id="view-imagem" alt="">
+    <button class="seta" id="view-proxima" title="Próxima">›</button>
+  </div>
+  <div class="botoes-view">
+    <button id="view-remover">Remover (Del)</button>
+    <button id="view-config">Configurações (E)</button>
+    <button id="view-compartilhar">Compartilhar (C)</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

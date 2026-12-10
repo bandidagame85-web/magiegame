@@ -1,0 +1,448 @@
+// ============================================================
+// Magie Game — aplicativo (Minhas imagens)
+// Usa Supabase Auth + Postgres + Storage.
+// ============================================================
+const cfg = window.MAGIE_GAME_CONFIG || {};
+const configurado = cfg.SUPABASE_URL && cfg.SUPABASE_URL.indexOf('COLOQUE_AQUI') === -1
+  && cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_ANON_KEY.indexOf('COLOQUE_AQUI') === -1;
+
+let supabase = null;
+let usuario = null;
+let perfil = null;
+let galerias = [];
+let imagensAtuais = [];
+let galeriaAtual = null;
+let indiceView = 0;
+let imagemEmEdicao = null;
+
+function $(id) { return document.getElementById(id); }
+function erro(msg) {
+  const el = $('erro-app');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(function () { el.style.display = 'none'; }, 6000);
+}
+function ok(msg) {
+  const el = $('ok-app');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(function () { el.style.display = 'none'; }, 4000);
+}
+function urlPublica(path) {
+  return supabase.storage.from('images').getPublicUrl(path).data.publicUrl;
+}
+function nomeSeguro(nome) {
+  return nome.replace(/[^a-zA-Z0-9._-]/g, '_');
+}
+function copiar(texto, botao) {
+  navigator.clipboard.writeText(texto).then(function () {
+    if (botao) { const t = botao.textContent; botao.textContent = 'Copiado!'; setTimeout(function () { botao.textContent = t; }, 1500); }
+  });
+}
+
+if (!configurado) {
+  $('aviso-config').style.display = 'block';
+} else {
+  supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  iniciar();
+}
+
+async function iniciar() {
+  const sessao = await supabase.auth.getSession();
+  if (!sessao.data.session) { window.location.href = 'index.html'; return; }
+  usuario = sessao.data.session.user;
+  const p = await supabase.from('profiles').select('*').eq('id', usuario.id).single();
+  perfil = p.data || { display_name: usuario.email.split('@')[0] };
+  $('nome-usuario').textContent = perfil.display_name || usuario.email;
+  await carregarGalerias();
+}
+
+// ---------- Conta ----------
+$('btn-sair').addEventListener('click', async function () {
+  await supabase.auth.signOut();
+  window.location.href = 'index.html';
+});
+$('nome-usuario').addEventListener('click', async function () {
+  const novo = prompt('Seu nome no site:', perfil.display_name || '');
+  if (!novo || novo.trim() === '') return;
+  const r = await supabase.from('profiles').update({ display_name: novo.trim() }).eq('id', usuario.id);
+  if (r.error) return erro('Não deu para trocar o nome: ' + r.error.message);
+  perfil.display_name = novo.trim();
+  $('nome-usuario').textContent = novo.trim();
+  ok('Nome trocado.');
+});
+
+// ---------- Galerias ----------
+async function carregarGalerias() {
+  const r = await supabase.from('galleries').select('*').eq('user_id', usuario.id).order('created_at', { ascending: false });
+  if (r.error) return erro('Não consegui carregar suas galerias: ' + r.error.message);
+  galerias = r.data || [];
+  // Conta imagens e capa de cada galeria
+  for (const g of galerias) {
+    const imgs = await supabase.from('images').select('id,file_path,is_cover').eq('gallery_id', g.id);
+    g._total = (imgs.data || []).length;
+    const capa = (imgs.data || []).find(function (i) { return i.is_cover; }) || (imgs.data || [])[0];
+    g._capa = capa ? urlPublica(capa.file_path) : null;
+  }
+  mostrarGalerias();
+}
+
+function mostrarGalerias() {
+  const busca = ($('busca-galeria').value || '').toLowerCase();
+  const grade = $('grade-galerias');
+  grade.innerHTML = '';
+  const lista = galerias.filter(function (g) { return g.name.toLowerCase().includes(busca); });
+  $('vazio-galerias').style.display = lista.length ? 'none' : 'block';
+  for (const g of lista) {
+    const botao = document.createElement('div');
+    botao.className = 'quadrado';
+    botao.innerHTML =
+      (g._capa ? '<img src="' + g._capa + '" alt="">' : '<div class="capa-vazia">Sem capa</div>') +
+      '<div class="info"><div class="nome"></div><div class="contagem">' + g._total + ' imagem(ns)</div></div>' +
+      '<div class="acoes"><button class="mini-btn" type="button">Configurações</button></div>';
+    botao.querySelector('.nome').textContent = g.name;
+    botao.addEventListener('click', function () { abrirGaleria(g); });
+    botao.querySelector('.mini-btn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      configurarGaleria(g);
+    });
+    grade.appendChild(botao);
+  }
+}
+
+$('busca-galeria').addEventListener('input', mostrarGalerias);
+
+$('btn-criar-galeria').addEventListener('click', async function () {
+  const nome = $('nome-galeria').value.trim();
+  if (!nome) return erro('Escreva o nome da galeria primeiro.');
+  const r = await supabase.from('galleries').insert({ user_id: usuario.id, name: nome }).select().single();
+  if (r.error) return erro('Não deu para criar a galeria: ' + r.error.message);
+  $('nome-galeria').value = '';
+  ok('Galeria criada.');
+  await carregarGalerias();
+});
+
+async function configurarGaleria(g) {
+  const novo = prompt('Nome da galeria:', g.name);
+  if (novo === null) return;
+  if (novo.trim() === '') return erro('O nome não pode ficar vazio.');
+  const r = await supabase.from('galleries').update({ name: novo.trim() }).eq('id', g.id);
+  if (r.error) return erro(r.error.message);
+  await carregarGalerias();
+}
+
+// ---------- Dentro da galeria ----------
+async function abrirGaleria(g) {
+  galeriaAtual = g;
+  $('tela-galerias').style.display = 'none';
+  $('tela-galeria').style.display = 'block';
+  $('nome-galeria-atual').textContent = g.name;
+  $('titulo-galeria').textContent = g.name;
+  await carregarImagens();
+}
+
+$('voltar-galerias').addEventListener('click', async function (e) {
+  e.preventDefault();
+  galeriaAtual = null;
+  $('tela-galeria').style.display = 'none';
+  $('tela-galerias').style.display = 'block';
+  await carregarGalerias();
+});
+
+async function carregarImagens() {
+  const r = await supabase.from('images').select('*').eq('gallery_id', galeriaAtual.id).order('created_at', { ascending: false });
+  if (r.error) return erro('Não consegui carregar as imagens: ' + r.error.message);
+  const agora = new Date();
+  imagensAtuais = (r.data || []).filter(function (i) { return !i.expires_at || new Date(i.expires_at) > agora; });
+  $('total-imagens').textContent = '(' + imagensAtuais.length + ' imagens)';
+  mostrarImagens();
+}
+
+function mostrarImagens() {
+  const busca = ($('busca-imagem').value || '').toLowerCase();
+  const grade = $('grade-imagens');
+  grade.innerHTML = '';
+  const lista = imagensAtuais.filter(function (i) {
+    return (i.file_name || '').toLowerCase().includes(busca) || (i.original_name || '').toLowerCase().includes(busca);
+  });
+  $('vazio-imagens').style.display = lista.length ? 'none' : 'block';
+  lista.forEach(function (img, idx) {
+    const url = urlPublica(img.file_path);
+    const cartao = document.createElement('div');
+    cartao.className = 'quadrado';
+    cartao.innerHTML =
+      '<img src="' + url + '" alt="">' +
+      '<div class="info"><div class="nome"></div></div>' +
+      '<div class="acoes">' +
+      '<button class="mini-btn" type="button" data-a="remover">Remover</button>' +
+      '<button class="mini-btn" type="button" data-a="config">Configurações</button>' +
+      '<button class="mini-btn" type="button" data-a="compartilhar">Compartilhar</button>' +
+      '</div>';
+    cartao.querySelector('.nome').textContent = img.file_name || img.original_name || 'Imagem';
+    cartao.querySelector('img').addEventListener('click', function () { abrirVisualizador(idx); });
+    cartao.querySelector('[data-a="remover"]').addEventListener('click', function (e) { e.stopPropagation(); removerImagem(img); });
+    cartao.querySelector('[data-a="config"]').addEventListener('click', function (e) { e.stopPropagation(); abrirConfigImagem(img); });
+    cartao.querySelector('[data-a="compartilhar"]').addEventListener('click', function (e) { e.stopPropagation(); abrirCompartilhar(url, img.file_name || img.original_name || 'Imagem'); });
+    grade.appendChild(cartao);
+  });
+}
+
+$('busca-imagem').addEventListener('input', mostrarImagens);
+
+$('btn-remover-galeria').addEventListener('click', async function () {
+  if (!galeriaAtual) return;
+  if (!confirm('Remover a galeria "' + galeriaAtual.name + '" e TODAS as imagens dela? Isso não tem volta.')) return;
+  const r = await supabase.from('galleries').delete().eq('id', galeriaAtual.id);
+  if (r.error) return erro(r.error.message);
+  galeriaAtual = null;
+  $('tela-galeria').style.display = 'none';
+  $('tela-galerias').style.display = 'block';
+  await carregarGalerias();
+});
+
+$('btn-config-galeria').addEventListener('click', function () { if (galeriaAtual) configurarGaleria(galeriaAtual); });
+
+$('btn-baixar-galeria').addEventListener('click', function () {
+  if (!imagensAtuais.length) return erro('Esta galeria não tem imagens para baixar.');
+  // Sem servidor de zip no plano grátis: baixa uma por uma.
+  imagensAtuais.forEach(function (img) {
+    const a = document.createElement('a');
+    a.href = urlPublica(img.file_path);
+    a.download = img.file_name || img.original_name || 'imagem';
+    a.target = '_blank';
+    a.click();
+  });
+  ok('Abrindo o download das imagens, uma por uma.');
+});
+
+$('btn-compartilhar-galeria').addEventListener('click', function () {
+  const link = window.location.origin + window.location.pathname + '?galeria=' + galeriaAtual.id;
+  copiar(link);
+  ok('Link da galeria copiado. Quem abrir o link precisa ter conta para ver suas imagens — as galerias são só suas.');
+});
+
+// ---------- Upload ----------
+function abrirModal(id) { $(id).classList.add('aberto'); }
+function fecharModal(id) { $(id).classList.remove('aberto'); }
+
+$('menu-enviar').addEventListener('click', function (e) { e.preventDefault(); abrirEnvio(); });
+$('btn-enviar').addEventListener('click', abrirEnvio);
+function abrirEnvio() {
+  if (!galeriaAtual) return erro('Abra uma galeria primeiro para enviar imagens nela.');
+  $('enviar-galeria-nome').textContent = galeriaAtual.name;
+  $('status-envio').textContent = '';
+  abrirModal('modal-enviar');
+}
+$('fechar-enviar').addEventListener('click', function () { fecharModal('modal-enviar'); });
+$('btn-escolher').addEventListener('click', function () { $('input-arquivos').click(); });
+
+const area = $('area-arrastar');
+['dragover', 'dragenter'].forEach(function (ev) {
+  area.addEventListener(ev, function (e) { e.preventDefault(); area.classList.add('arrastando'); });
+});
+['dragleave', 'drop'].forEach(function (ev) {
+  area.addEventListener(ev, function (e) { e.preventDefault(); area.classList.remove('arrastando'); });
+});
+area.addEventListener('drop', function (e) { enviarArquivos(e.dataTransfer.files); });
+$('input-arquivos').addEventListener('change', function (e) { enviarArquivos(e.target.files); });
+
+async function enviarArquivos(arquivos) {
+  if (!arquivos || !arquivos.length) return;
+  const maxLado = parseInt($('tamanho').value, 10);
+  const validadeSeg = $('validade').value ? parseInt($('validade').value, 10) : null;
+  for (const arquivo of arquivos) {
+    $('status-envio').textContent = 'Enviando ' + arquivo.name + '…';
+    try {
+      const blob = maxLado ? await redimensionar(arquivo, maxLado) : arquivo;
+      const caminho = usuario.id + '/' + galeriaAtual.id + '/' + Date.now() + '-' + nomeSeguro(arquivo.name);
+      const up = await supabase.storage.from('images').upload(caminho, blob, { contentType: arquivo.type || 'image/jpeg', upsert: false });
+      if (up.error) throw new Error(up.error.message);
+      const expires = validadeSeg ? new Date(Date.now() + validadeSeg * 1000).toISOString() : null;
+      const ins = await supabase.from('images').insert({
+        user_id: usuario.id,
+        gallery_id: galeriaAtual.id,
+        file_name: arquivo.name,
+        file_path: caminho,
+        original_name: arquivo.name,
+        size_bytes: blob.size,
+        mime_type: arquivo.type,
+        expires_at: expires
+      });
+      if (ins.error) throw new Error(ins.error.message);
+    } catch (e2) {
+      erro('Erro ao enviar ' + arquivo.name + ': ' + e2.message);
+    }
+  }
+  $('status-envio').textContent = 'Pronto! Imagens enviadas.';
+  fecharModal('modal-enviar');
+  await carregarImagens();
+}
+
+function redimensionar(arquivo, maxLado) {
+  return new Promise(function (resolve, reject) {
+    const img = new Image();
+    const leitor = new FileReader();
+    leitor.onload = function () { img.src = leitor.result; };
+    leitor.onerror = reject;
+    img.onload = function () {
+      let w = img.width, h = img.height;
+      if (w > maxLado || h > maxLado) {
+        const escala = Math.min(maxLado / w, maxLado / h);
+        w = Math.round(w * escala); h = Math.round(h * escala);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      canvas.toBlob(function (b) { resolve(b || arquivo); }, arquivo.type || 'image/jpeg', 0.9);
+    };
+    img.onerror = function () { resolve(arquivo); };
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+// ---------- Enviar via URL ----------
+$('menu-enviar-url').addEventListener('click', function (e) { e.preventDefault(); abrirModal('modal-url'); });
+$('fechar-url').addEventListener('click', function () { fecharModal('modal-url'); });
+$('btn-enviar-url').addEventListener('click', async function () {
+  const url = $('input-url').value.trim();
+  if (!url) return;
+  if (!galeriaAtual) { $('status-url').textContent = 'Abra uma galeria primeiro.'; return; }
+  $('status-url').textContent = 'Baixando a imagem…';
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error('Não consegui baixar essa URL.');
+    const blob = await resp.blob();
+    const nome = url.split('/').pop().split('?')[0] || 'imagem.jpg';
+    const caminho = usuario.id + '/' + galeriaAtual.id + '/' + Date.now() + '-' + nomeSeguro(nome);
+    const up = await supabase.storage.from('images').upload(caminho, blob, { contentType: blob.type || 'image/jpeg' });
+    if (up.error) throw new Error(up.error.message);
+    await supabase.from('images').insert({
+      user_id: usuario.id, gallery_id: galeriaAtual.id,
+      file_name: nome, file_path: caminho, original_name: nome,
+      size_bytes: blob.size, mime_type: blob.type
+    });
+    $('status-url').textContent = 'Pronto! Imagem guardada.';
+    fecharModal('modal-url');
+    await carregarImagens();
+  } catch (e2) {
+    $('status-url').textContent = 'Erro: ' + e2.message + ' (Alguns sites bloqueiam baixar a imagem por outro site.)';
+  }
+});
+
+// ---------- Configuração da imagem ----------
+function abrirConfigImagem(img) {
+  imagemEmEdicao = img;
+  $('img-nome').value = img.file_name || '';
+  $('img-descricao').value = img.description || '';
+  $('img-capa').checked = !!img.is_cover;
+  const sel = $('img-galeria');
+  sel.innerHTML = '';
+  galerias.forEach(function (g) {
+    const op = document.createElement('option');
+    op.value = g.id; op.textContent = g.name;
+    if (g.id === img.gallery_id) op.selected = true;
+    sel.appendChild(op);
+  });
+  abrirModal('modal-imagem');
+}
+$('fechar-imagem').addEventListener('click', function () { fecharModal('modal-imagem'); });
+$('btn-salvar-imagem').addEventListener('click', async function () {
+  if (!imagemEmEdicao) return;
+  const novaGaleria = $('img-galeria').value;
+  const querCapa = $('img-capa').checked;
+  if (querCapa) {
+    await supabase.from('images').update({ is_cover: false }).eq('gallery_id', novaGaleria);
+  }
+  const r = await supabase.from('images').update({
+    file_name: $('img-nome').value.trim(),
+    description: $('img-descricao').value.trim(),
+    gallery_id: novaGaleria,
+    is_cover: querCapa
+  }).eq('id', imagemEmEdicao.id);
+  if (r.error) return erro(r.error.message);
+  fecharModal('modal-imagem');
+  ok('Imagem salva.');
+  if (galeriaAtual) await carregarImagens();
+});
+$('btn-remover-imagem-modal').addEventListener('click', async function () {
+  if (imagemEmEdicao) { fecharModal('modal-imagem'); await removerImagem(imagemEmEdicao); }
+});
+
+async function removerImagem(img) {
+  if (!confirm('Remover esta imagem? Isso não tem volta.')) return;
+  await supabase.storage.from('images').remove([img.file_path]);
+  const r = await supabase.from('images').delete().eq('id', img.id);
+  if (r.error) return erro(r.error.message);
+  fecharVisualizador();
+  await carregarImagens();
+}
+
+// ---------- Compartilhar: 8 formatos ----------
+function abrirCompartilhar(url, nome) {
+  $('compartilhar-nome').textContent = nome;
+  const mini = url; // miniatura = mesma imagem; o Supabase serve a imagem completa
+  const formatos = [
+    ['Link', url],
+    ['Link direto', url],
+    ['Markdown (texto)', '[' + nome + '](' + url + ')'],
+    ['Markdown (imagem)', '![' + nome + '](' + url + ')'],
+    ['Miniatura para fóruns', '[url=' + url + '][img]' + mini + '[/img][/url]'],
+    ['Miniatura para sites', '<a href="' + url + '"><img src="' + mini + '"></a>'],
+    ['Hotlink para fóruns', '[url=' + url + '][img]' + url + '[/img][/url]'],
+    ['Hotlink para sites', '<a href="' + url + '"><img src="' + url + '"></a>']
+  ];
+  const caixa = $('links-compartilhar');
+  caixa.innerHTML = '';
+  formatos.forEach(function (f) {
+    const linha = document.createElement('div');
+    linha.innerHTML = '<label></label><div class="link-linha"><input readonly><button class="mini-btn" type="button">Copiar</button></div>';
+    linha.querySelector('label').textContent = f[0];
+    linha.querySelector('input').value = f[1];
+    linha.querySelector('button').addEventListener('click', function (e) { copiar(f[1], e.target); });
+    caixa.appendChild(linha);
+  });
+  abrirModal('modal-compartilhar');
+}
+$('fechar-compartilhar').addEventListener('click', function () { fecharModal('modal-compartilhar'); });
+
+// ---------- Premium ----------
+function abrirPremium() { abrirModal('modal-premium'); }
+$('menu-premium').addEventListener('click', function (e) { e.preventDefault(); abrirPremium(); });
+$('btn-premium-topo').addEventListener('click', abrirPremium);
+$('fechar-premium').addEventListener('click', function () { fecharModal('modal-premium'); });
+
+// ---------- Visualizador ----------
+function abrirVisualizador(idx) {
+  indiceView = idx;
+  atualizarView();
+  $('visualizador').classList.add('aberto');
+}
+function fecharVisualizador() { $('visualizador').classList.remove('aberto'); }
+function atualizarView() {
+  const img = imagensAtuais[indiceView];
+  if (!img) return fecharVisualizador();
+  $('view-imagem').src = urlPublica(img.file_path);
+  $('view-nome').textContent = img.file_name || img.original_name || 'Imagem';
+  $('view-contador').textContent = (indiceView + 1) + ' de ' + imagensAtuais.length;
+}
+$('view-fechar').addEventListener('click', fecharVisualizador);
+$('view-anterior').addEventListener('click', function () { indiceView = (indiceView - 1 + imagensAtuais.length) % imagensAtuais.length; atualizarView(); });
+$('view-proxima').addEventListener('click', function () { indiceView = (indiceView + 1) % imagensAtuais.length; atualizarView(); });
+$('view-remover').addEventListener('click', function () { removerImagem(imagensAtuais[indiceView]); });
+$('view-config').addEventListener('click', function () { fecharVisualizador(); abrirConfigImagem(imagensAtuais[indiceView]); });
+$('view-compartilhar').addEventListener('click', function () {
+  const img = imagensAtuais[indiceView];
+  abrirCompartilhar(urlPublica(img.file_path), img.file_name || img.original_name || 'Imagem');
+});
+document.addEventListener('keydown', function (e) {
+  if (!$('visualizador').classList.contains('aberto')) return;
+  if (e.key === 'Escape') fecharVisualizador();
+  if (e.key === 'Delete') removerImagem(imagensAtuais[indiceView]);
+  if (e.key === 'e' || e.key === 'E') { fecharVisualizador(); abrirConfigImagem(imagensAtuais[indiceView]); }
+  if (e.key === 'c' || e.key === 'C') {
+    const img = imagensAtuais[indiceView];
+    abrirCompartilhar(urlPublica(img.file_path), img.file_name || img.original_name || 'Imagem');
+  }
+  if (e.key === 'ArrowLeft') $('view-anterior').click();
+  if (e.key === 'ArrowRight') $('view-proxima').click();
+});
