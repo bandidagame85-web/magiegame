@@ -201,12 +201,9 @@ async function carregarImagens() {
 }
 
 function mostrarImagens() {
-  const busca = ($('busca-imagem').value || '').toLowerCase();
   const grade = $('grade-imagens');
   grade.innerHTML = '';
-  const lista = imagensAtuais.filter(function (i) {
-    return (i.file_name || '').toLowerCase().includes(busca) || (i.original_name || '').toLowerCase().includes(busca);
-  });
+  const lista = imagensAtuais;
   $('vazio-imagens').style.display = lista.length ? 'none' : 'block';
   lista.forEach(function (img, idx) {
     const url = urlPublica(img.file_path);
@@ -227,12 +224,6 @@ function mostrarImagens() {
   });
 }
 
-$('busca-imagem').addEventListener('input', mostrarImagens);
-
-$('btn-remover-galeria').addEventListener('click', async function () {
-  if (!galeriaAtual) return;
-  await removerGaleria(galeriaAtual);
-});
 
 $('btn-config-galeria').addEventListener('click', function () { if (galeriaAtual) configurarGaleria(galeriaAtual); });
 
