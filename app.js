@@ -1,5 +1,5 @@
 // ============================================================
-// MagieGame — aplicativo (Minhas imagens)
+// FotoMagia — aplicativo (Minhas imagens)
 // Usa Supabase Auth + Postgres + Storage.
 // ============================================================
 const cfg = window.MAGIE_GAME_CONFIG || {};
@@ -465,12 +465,12 @@ async function removerImagem(img) {
 function abrirCompartilhar(url, nome) {
   $('compartilhar-nome').textContent = nome;
   const mini = url; // miniatura = mesma imagem; o Supabase serve a imagem completa
-  // Link do MagieGame: com o nome do site e o nome de quem enviou (cada conta usa o seu).
+  // Link do FotoMagia: com o nome do site e o nome de quem enviou (cada conta usa o seu).
   const caminho = (url.split('/images/')[1] || '');
-  const nomeUsuario = (perfil && perfil.display_name) || (usuario && usuario.email ? usuario.email.split('@')[0] : 'MagieGame');
+  const nomeUsuario = (perfil && perfil.display_name) || (usuario && usuario.email ? usuario.email.split('@')[0] : 'FotoMagia');
   const linkMagie = window.location.origin + '/ver.html?u=' + encodeURIComponent(nomeUsuario) + '&f=' + encodeURIComponent(caminho) + '&n=' + encodeURIComponent(nome);
   const formatos = [
-    ['Link do MagieGame', linkMagie],
+    ['Link do FotoMagia', linkMagie],
     ['Link', url],
     ['Link direto', url],
     ['Markdown (texto)', '[' + nome + '](' + url + ')'],

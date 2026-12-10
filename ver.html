@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Imagem — MagieGame</title>
+<title>Imagem — FotoMagia</title>
+  <link rel="icon" type="image/webp" href="icone-fotomagia.webp">
 <link rel="stylesheet" href="styles.css?v=1">
 <script src="supabase-config.js"></script>
 <style>
@@ -15,19 +16,19 @@
 </head>
 <body>
 <header class="topo">
-  <a href="index.html" class="logo">✦ Magic Game ✦</a>
+  <a href="index.html" class="logo"><img class="logo-icone" src="icone-fotomagia.webp" alt="FotoMagia"> ✦ FotoMagia ✦</a>
   <nav>
     <a href="index.html" class="btn-nav">Criar conta grátis</a>
     <a href="entrar.html" class="btn-nav">Entrar</a>
   </nav>
 </header>
 <main class="ver-foto">
-  <img id="ver-imagem" alt="Imagem compartilhada no MagieGame">
+  <img id="ver-imagem" alt="Imagem compartilhada no FotoMagia">
   <p class="ver-autor" id="ver-autor"></p>
   <p class="ver-nome" id="ver-nome"></p>
   <p>
     <a class="btn" id="ver-baixar" download>Baixar imagem</a>
-    <a class="btn btn-secundario" href="index.html">Guardar suas imagens no MagieGame</a>
+    <a class="btn btn-secundario" href="index.html">Guardar suas imagens no FotoMagia</a>
   </p>
   <p id="ver-erro" style="display:none">Não consegui abrir essa imagem. O link pode estar incompleto.</p>
 </main>
@@ -45,9 +46,9 @@
   }
   var url = cfg.SUPABASE_URL + '/storage/v1/object/public/images/' + caminho;
   document.getElementById('ver-imagem').src = url;
-  document.getElementById('ver-autor').textContent = usuario ? ('Imagem de ' + usuario + ' no MagieGame') : 'Imagem no MagieGame';
+  document.getElementById('ver-autor').textContent = usuario ? ('Imagem de ' + usuario + ' no FotoMagia') : 'Imagem no FotoMagia';
   document.getElementById('ver-nome').textContent = nome;
-  document.title = nome + ' — MagieGame';
+  document.title = nome + ' — FotoMagia';
   var baixar = document.getElementById('ver-baixar');
   baixar.href = url;
   baixar.setAttribute('download', nome);
