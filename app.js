@@ -216,13 +216,11 @@ function mostrarImagens() {
       '<img src="' + url + '" alt="">' +
       '<div class="info"><div class="nome"></div></div>' +
       '<div class="acoes">' +
-      '<button class="mini-btn" type="button" data-a="remover">Remover</button>' +
       '<button class="mini-btn" type="button" data-a="config">Configurações</button>' +
       '<button class="mini-btn" type="button" data-a="compartilhar">Compartilhar</button>' +
       '</div>';
     cartao.querySelector('.nome').textContent = img.file_name || img.original_name || 'Imagem';
     cartao.querySelector('img').addEventListener('click', function () { abrirVisualizador(idx); });
-    cartao.querySelector('[data-a="remover"]').addEventListener('click', function (e) { e.stopPropagation(); removerImagem(img); });
     cartao.querySelector('[data-a="config"]').addEventListener('click', function (e) { e.stopPropagation(); abrirConfigImagem(img); });
     cartao.querySelector('[data-a="compartilhar"]').addEventListener('click', function (e) { e.stopPropagation(); abrirCompartilhar(url, img.file_name || img.original_name || 'Imagem'); });
     grade.appendChild(cartao);
