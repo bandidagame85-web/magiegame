@@ -257,6 +257,11 @@ document.querySelectorAll('.modal').forEach(function (m) {
   });
 });
 
+// Clicar fora da imagem no visualizador fecha ele também
+$('visualizador').addEventListener('click', function (e) {
+  if (e.target === $('visualizador')) fecharVisualizador();
+});
+
 $('menu-enviar').addEventListener('click', function (e) { e.preventDefault(); abrirEnvio(); });
 $('btn-enviar').addEventListener('click', abrirEnvio);
 
