@@ -536,6 +536,17 @@ function abrirPremium() { abrirModal('modal-premium'); }
 $('btn-premium-topo').addEventListener('click', abrirPremium);
 $('fechar-premium').addEventListener('click', function () { fecharModal('modal-premium'); });
 
+// ---------- Doação ----------
+var CHAVE_PIX = ''; // chave Pix do FotoMagia — preencher quando a Marilia passar a chave
+function abrirDoacao() {
+  $('chave-pix-texto').textContent = CHAVE_PIX || 'A chave Pix será adicionada em breve.';
+  $('btn-copiar-pix').style.display = CHAVE_PIX ? '' : 'none';
+  abrirModal('modal-doacao');
+}
+$('menu-doacao').addEventListener('click', function (e) { e.preventDefault(); abrirDoacao(); });
+$('fechar-doacao').addEventListener('click', function () { fecharModal('modal-doacao'); });
+$('btn-copiar-pix').addEventListener('click', function (e) { if (CHAVE_PIX) copiar(CHAVE_PIX, e.target); });
+
 // ---------- Visualizador ----------
 function abrirVisualizador(idx) {
   indiceView = idx;

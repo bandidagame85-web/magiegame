@@ -145,3 +145,6 @@ p { line-height: 1.5; }
   0%, 100% { box-shadow: 0 0 36px rgba(168, 85, 247, .6), 0 0 70px rgba(168, 85, 247, .3); }
   50% { box-shadow: 0 0 56px rgba(216, 180, 254, .95), 0 0 110px rgba(168, 85, 247, .55); }
 }
+
+/* Doação: caixinha da chave Pix */
+.chave-pix { background: #f3e8ff; border: 1px solid #d8b4fe; border-radius: 8px; padding: 12px; word-break: break-all; font-weight: bold; }

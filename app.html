@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minhas imagens — FotoMagia</title>
   <link rel="icon" type="image/webp" href="icone-fotomagia.webp">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 <script src="supabase-js.js"></script>
 <script src="supabase-config.js"></script>
 </head>
@@ -17,6 +17,7 @@
     <a href="#" id="menu-enviar">Enviar</a>
     <a href="#" id="menu-enviar-url">Enviar via URL</a>
     <button class="btn" id="btn-premium-topo">Fazer upgrade para Premium</button>
+    <a href="#" id="menu-doacao">💜 Doação</a>
     <a href="app.html" class="ativo">Minhas imagens</a>
   </nav>
   <div class="direita">
@@ -225,6 +226,20 @@
   </div>
 </div>
 
+<!-- MODAL: DOAÇÃO -->
+<div class="modal" id="modal-doacao">
+  <div class="caixa-modal">
+    <h2>💜 Doação</h2>
+    <p>Faça a sua doação para ajudar a manter o site no ar. Qualquer valor ajuda!</p>
+    <div class="campo">
+      <label>Chave Pix</label>
+      <p id="chave-pix-texto" class="chave-pix">A chave Pix será adicionada em breve.</p>
+    </div>
+    <button class="btn" id="btn-copiar-pix">Copiar chave Pix</button>
+    <p style="text-align:right"><button class="btn btn-secundario" id="fechar-doacao">Fechar</button></p>
+  </div>
+</div>
+
 <!-- VISUALIZADOR -->
 <div class="visualizador" id="visualizador">
   <div class="topo-view">
@@ -244,6 +259,6 @@
   </div>
 </div>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
