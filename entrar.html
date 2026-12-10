@@ -36,7 +36,7 @@
     <h1>Entrar no MagieGame</h1>
     <p class="sub">Digite seu e-mail e sua senha para ver suas imagens.</p>
     <div class="erro" id="erro-login"></div>
-    <p id="status-login" style="text-align:center;color:#7c3aed;font-size:13px"></p>
+    <p id="status-login" style="text-align:center;color:#fff;font-size:13px;background:rgba(0,0,0,.35);padding:6px;border-radius:6px">v5</p>
     <form id="form-login">
       <div class="campo">
         <label for="login-email">E-mail</label>
@@ -60,7 +60,7 @@ const configurado = cfg.SUPABASE_URL && cfg.SUPABASE_URL.indexOf('COLOQUE_AQUI')
   && cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_ANON_KEY.indexOf('COLOQUE_AQUI') === -1;
 
 let supabase = null;
-function statusLogin(t) { var el = document.getElementById('status-login'); if (el) el.textContent = t; }
+function statusLogin(t) { var el = document.getElementById('status-login'); if (el) el.textContent = 'v5 - ' + t; }
 statusLogin('script rodando...');
 try {
   if (configurado && window.supabase) {
