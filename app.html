@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minhas imagens — MagieGame</title>
 <link rel="stylesheet" href="styles.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-js.js"></script>
 <script src="supabase-config.js"></script>
 </head>
 <body>
@@ -74,8 +74,8 @@
 </main>
 
 <footer class="rodape">
-  <a href="app.html">Enviar</a> · <a href="app.html">Enviar via URL</a> ·
-  <a href="app.html">Minhas imagens</a><br>
+  <a href="#" id="rodape-enviar">Enviar</a> · <a href="#" id="rodape-enviar-url">Enviar via URL</a> ·
+  <a href="#" id="rodape-minhas">Minhas imagens</a><br>
   © 2026 MagieGame — Hospedagem de imagens simplificada.
 </footer>
 
@@ -83,7 +83,10 @@
 <div class="modal" id="modal-enviar">
   <div class="caixa-modal">
     <h2>Enviar imagens</h2>
-    <p>Galeria: <strong id="enviar-galeria-nome"></strong></p>
+    <div class="campo">
+      <label for="enviar-galeria">Galeria (pasta onde a imagem vai ficar)</label>
+      <select id="enviar-galeria"></select>
+    </div>
     <div class="linha">
       <div class="campo">
         <label for="tamanho">Tamanho (redimensionar)</label>
@@ -125,6 +128,10 @@
   <div class="caixa-modal">
     <h2>Enviar via URL</h2>
     <p>Cole o endereço de uma imagem da internet. Ela será baixada e guardada na sua galeria.</p>
+    <div class="campo">
+      <label for="url-galeria">Galeria (pasta onde a imagem vai ficar)</label>
+      <select id="url-galeria"></select>
+    </div>
     <div class="campo">
       <label for="input-url">Endereço da imagem (URL)</label>
       <input id="input-url" type="url" placeholder="https://exemplo.com/foto.jpg">

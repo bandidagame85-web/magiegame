@@ -236,9 +236,34 @@ function fecharModal(id) { $(id).classList.remove('aberto'); }
 
 $('menu-enviar').addEventListener('click', function (e) { e.preventDefault(); abrirEnvio(); });
 $('btn-enviar').addEventListener('click', abrirEnvio);
+
+// Links do rodapé: abrem as mesmas coisas do menu, sem voltar para a página principal
+$('rodape-enviar').addEventListener('click', function (e) { e.preventDefault(); abrirEnvio(); });
+$('rodape-enviar-url').addEventListener('click', function (e) { e.preventDefault(); abrirUrl(); });
+$('rodape-minhas').addEventListener('click', function (e) {
+  e.preventDefault();
+  galeriaAtual = null;
+  $('tela-galeria').style.display = 'none';
+  $('tela-galerias').style.display = 'block';
+  carregarGalerias();
+});
+
+// Preenche a lista de pastas dentro da janelinha de envio (para escolher onde a imagem vai)
+function preencherSelectGaleria(selectId, selecionada) {
+  const sel = $(selectId);
+  sel.innerHTML = '';
+  galerias.forEach(function (g) {
+    const op = document.createElement('option');
+    op.value = g.id; op.textContent = g.name;
+    if (selecionada && g.id === selecionada) op.selected = true;
+    sel.appendChild(op);
+  });
+  if (!selecionada && galerias.length) sel.value = galerias[0].id;
+}
+
 function abrirEnvio() {
-  if (!galeriaAtual) return erro('Abra uma galeria primeiro para enviar imagens nela.');
-  $('enviar-galeria-nome').textContent = galeriaAtual.name;
+  if (!galerias.length) return erro('Crie uma galeria primeiro.');
+  preencherSelectGaleria('enviar-galeria', galeriaAtual ? galeriaAtual.id : null);
   $('status-envio').textContent = '';
   abrirModal('modal-enviar');
 }
@@ -257,19 +282,21 @@ $('input-arquivos').addEventListener('change', function (e) { enviarArquivos(e.t
 
 async function enviarArquivos(arquivos) {
   if (!arquivos || !arquivos.length) return;
+  const gid = $('enviar-galeria').value;
+  if (!gid) return erro('Escolha uma galeria primeiro.');
   const maxLado = parseInt($('tamanho').value, 10);
   const validadeSeg = $('validade').value ? parseInt($('validade').value, 10) : null;
   for (const arquivo of arquivos) {
     $('status-envio').textContent = 'Enviando ' + arquivo.name + '…';
     try {
       const blob = maxLado ? await redimensionar(arquivo, maxLado) : arquivo;
-      const caminho = usuario.id + '/' + galeriaAtual.id + '/' + Date.now() + '-' + nomeSeguro(arquivo.name);
+      const caminho = usuario.id + '/' + gid + '/' + Date.now() + '-' + nomeSeguro(arquivo.name);
       const up = await sb.storage.from('images').upload(caminho, blob, { contentType: arquivo.type || 'image/jpeg', upsert: false });
       if (up.error) throw new Error(up.error.message);
       const expires = validadeSeg ? new Date(Date.now() + validadeSeg * 1000).toISOString() : null;
       const ins = await sb.from('images').insert({
         user_id: usuario.id,
-        gallery_id: galeriaAtual.id,
+        gallery_id: gid,
         file_name: arquivo.name,
         file_path: caminho,
         original_name: arquivo.name,
@@ -284,7 +311,8 @@ async function enviarArquivos(arquivos) {
   }
   $('status-envio').textContent = 'Pronto! Imagens enviadas.';
   fecharModal('modal-enviar');
-  await carregarImagens();
+  if (galeriaAtual && galeriaAtual.id === gid) await carregarImagens();
+  else await carregarGalerias();
 }
 
 function redimensionar(arquivo, maxLado) {
@@ -310,31 +338,44 @@ function redimensionar(arquivo, maxLado) {
 }
 
 // ---------- Enviar via URL ----------
-$('menu-enviar-url').addEventListener('click', function (e) { e.preventDefault(); abrirModal('modal-url'); });
+function abrirUrl() {
+  if (!galerias.length) return erro('Crie uma galeria primeiro.');
+  preencherSelectGaleria('url-galeria', galeriaAtual ? galeriaAtual.id : null);
+  $('status-url').textContent = '';
+  abrirModal('modal-url');
+}
+$('menu-enviar-url').addEventListener('click', function (e) { e.preventDefault(); abrirUrl(); });
 $('fechar-url').addEventListener('click', function () { fecharModal('modal-url'); });
 $('btn-enviar-url').addEventListener('click', async function () {
   const url = $('input-url').value.trim();
   if (!url) return;
-  if (!galeriaAtual) { $('status-url').textContent = 'Abra uma galeria primeiro.'; return; }
+  const gid = $('url-galeria').value;
+  if (!gid) { $('status-url').textContent = 'Escolha uma galeria primeiro.'; return; }
   $('status-url').textContent = 'Baixando a imagem…';
   try {
-    const resp = await fetch(url);
-    if (!resp.ok) throw new Error('Não consegui baixar essa URL.');
+    let resp = await fetch(url).catch(function () { return null; });
+    if (!resp || !resp.ok) {
+      // Alguns sites bloqueiam baixar direto; tenta por um servidor intermediário
+      $('status-url').textContent = 'Tentando por outro caminho…';
+      resp = await fetch('https://images.weserv.net/?url=' + encodeURIComponent(url.replace(/^https?:\/\//, '')));
+    }
+    if (!resp.ok) throw new Error('Não consegui baixar essa imagem. Tente baixar ela no seu computador e enviar pelo botão Enviar.');
     const blob = await resp.blob();
     const nome = url.split('/').pop().split('?')[0] || 'imagem.jpg';
-    const caminho = usuario.id + '/' + galeriaAtual.id + '/' + Date.now() + '-' + nomeSeguro(nome);
+    const caminho = usuario.id + '/' + gid + '/' + Date.now() + '-' + nomeSeguro(nome);
     const up = await sb.storage.from('images').upload(caminho, blob, { contentType: blob.type || 'image/jpeg' });
     if (up.error) throw new Error(up.error.message);
     await sb.from('images').insert({
-      user_id: usuario.id, gallery_id: galeriaAtual.id,
+      user_id: usuario.id, gallery_id: gid,
       file_name: nome, file_path: caminho, original_name: nome,
       size_bytes: blob.size, mime_type: blob.type
     });
     $('status-url').textContent = 'Pronto! Imagem guardada.';
     fecharModal('modal-url');
-    await carregarImagens();
+    if (galeriaAtual && galeriaAtual.id === gid) await carregarImagens();
+    else await carregarGalerias();
   } catch (e2) {
-    $('status-url').textContent = 'Erro: ' + e2.message + ' (Alguns sites bloqueiam baixar a imagem por outro site.)';
+    $('status-url').textContent = 'Erro: ' + e2.message;
   }
 });
 
