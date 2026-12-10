@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Diagnóstico — MagieGame</title>
+<script src="supabase-js.js"></script>
+<script src="supabase-config.js"></script>
+</head>
+<body>
+<h1>Diagnóstico do login</h1>
+<pre id="saida">carregando...</pre>
+<p>
+  E-mail: <input id="d-email" type="email"><br>
+  Senha: <input id="d-senha" type="password"><br>
+  <button id="d-testar">Testar login</button>
+</p>
+<script>
+var linhas = [];
+function log(t) { linhas.push(t); document.getElementById('saida').textContent = linhas.join('\n'); }
+log('1. pagina carregou, script inline rodando');
+log('2. window.supabase: ' + (typeof window.supabase));
+log('3. window.MAGIE_GAME_CONFIG: ' + (typeof window.MAGIE_GAME_CONFIG));
+var cfg = window.MAGIE_GAME_CONFIG || {};
+log('4. URL configurada: ' + (cfg.SUPABASE_URL ? cfg.SUPABASE_URL.slice(0, 30) + '...' : 'VAZIA'));
+log('5. chave configurada: ' + (cfg.SUPABASE_ANON_KEY ? 'sim, ' + cfg.SUPABASE_ANON_KEY.length + ' letras' : 'VAZIA'));
+var cliente = null;
+try {
+  cliente = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  log('6. createClient: OK');
+} catch (e) {
+  log('6. createClient: ERRO - ' + e.message);
+}
+document.getElementById('d-testar').addEventListener('click', function () {
+  if (!cliente) { log('7. login teste: sem cliente, nao da para testar'); return; }
+  log('7. testando login... aguarde');
+  cliente.auth.signInWithPassword({ email: document.getElementById('d-email').value.trim(), password: document.getElementById('d-senha').value }).then(function (r) {
+    if (r.error) log('8. login teste: ERRO - ' + r.error.message);
+    else log('8. login teste: OK, entrou!');
+  }).catch(function (e) { log('8. login teste: EXCECAO - ' + e.message); });
+});
+</script>
+</body>
+</html>
