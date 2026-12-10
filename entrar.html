@@ -45,7 +45,7 @@
         <label for="login-senha">Senha</label>
         <input id="login-senha" type="password" placeholder="Sua senha" required>
       </div>
-      <button class="btn-entrar" type="submit" id="btn-entrar">Entrar</button>
+      <button class="btn-entrar" type="button" id="btn-entrar">Entrar</button>
       <p id="carregando-login">Entrando... aguarde.</p>
     </form>
     <p class="links-entrar"><a href="#" id="link-esqueci">Esqueci minha senha</a></p>
@@ -80,8 +80,12 @@ if (supabase) {
   });
 }
 
-document.getElementById('form-login').addEventListener('submit', async function (e) {
+document.getElementById('form-login').addEventListener('submit', function (e) {
   e.preventDefault();
+  entrar();
+});
+
+async function entrar() {
   if (!supabase) return mostrarErro('erro-login', 'O site ainda não foi configurado no Supabase.');
   const botao = document.getElementById('btn-entrar');
   if (botao.disabled) return;
@@ -107,7 +111,9 @@ document.getElementById('form-login').addEventListener('submit', async function 
     return mostrarErro('erro-login', 'Não consegui entrar: ' + r.error.message + ' Confira o e-mail e a senha.');
   }
   window.location.href = 'app.html';
-});
+}
+
+document.getElementById('btn-entrar').addEventListener('click', entrar);
 
 document.getElementById('link-esqueci').addEventListener('click', async function (e) {
   e.preventDefault();
