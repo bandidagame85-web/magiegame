@@ -81,8 +81,8 @@ p { line-height: 1.5; }
 .quadrado .info { padding: 10px; }
 .quadrado .nome { font-weight: bold; font-size: 15px; word-break: break-word; }
 .quadrado .contagem { color: var(--cinza); font-size: 13px; margin-top: 4px; }
-.quadrado .acoes { padding: 0 10px 10px; display: flex; gap: 6px; }
-.mini-btn { background: #f3eefc; border: 1px solid #d9c8f5; color: var(--roxo-escuro); border-radius: 5px; padding: 6px 10px; font-size: 13px; font-weight: bold; }
+.quadrado .acoes { padding: 0 10px 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.mini-btn { background: #f3eefc; border: 1px solid #d9c8f5; color: var(--roxo-escuro); border-radius: 5px; padding: 6px 8px; font-size: 12px; font-weight: bold; white-space: nowrap; }
 
 /* Upload */
 .area-arrastar { border: 2px dashed var(--roxo); border-radius: 10px; padding: 30px 16px; text-align: center; background: #fbfaff; color: var(--roxo-escuro); }
