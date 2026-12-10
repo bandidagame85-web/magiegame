@@ -126,6 +126,9 @@ $('btn-criar-galeria').addEventListener('click', async function () {
   $('nome-galeria').value = '';
   ok('Galeria criada.');
   await carregarGalerias();
+  // Garante que a pasta nova aparece na lista mesmo se a primeira leitura vier antes dela:
+  await new Promise(function (res) { setTimeout(res, 800); });
+  await carregarGalerias();
 });
 
 async function configurarGaleria(g) {
