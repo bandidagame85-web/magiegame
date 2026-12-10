@@ -79,7 +79,7 @@ function statusLogin(t) { var el = document.getElementById('status-login'); if (
 statusLogin('script rodando...');
 try {
   if (configurado && window.supabase) {
-    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { storage: window.sessionStorage } });
     statusLogin('sistema carregado, pronto para entrar');
   } else {
     statusLogin('sistema NAO carregou (config ou biblioteca faltando)');

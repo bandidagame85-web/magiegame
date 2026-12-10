@@ -67,7 +67,7 @@ const configurado = cfg.SUPABASE_URL && cfg.SUPABASE_URL.indexOf('COLOQUE_AQUI')
 let sb = null;
 try {
   if (configurado && window.supabase) {
-    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { storage: window.sessionStorage } });
   }
 } catch (err) {
   sb = null;

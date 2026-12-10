@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minhas imagens — FotoMagia</title>
   <link rel="icon" type="image/webp" href="icone-fotomagia.webp">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 <script src="supabase-js.js"></script>
 <script src="supabase-config.js"></script>
 </head>
@@ -20,7 +20,7 @@
     <a href="app.html" class="ativo">Minhas imagens</a>
   </nav>
   <div class="direita">
-    <button class="nome-usuario" id="nome-usuario" title="Clique para trocar seu nome">Carregando…</button>
+    <button class="nome-usuario" id="nome-usuario" title="Clique para ver sua conta">Carregando…</button>
     <button class="btn-sair" id="btn-sair">Sair</button>
   </div>
 </header>
@@ -159,6 +159,36 @@
   </div>
 </div>
 
+<!-- MODAL: MINHA CONTA -->
+<div class="modal" id="modal-conta">
+  <div class="caixa-modal">
+    <h2>Minha conta</h2>
+    <div class="campo">
+      <label for="conta-nome">Seu nome no site</label>
+      <input id="conta-nome" type="text">
+    </div>
+    <button class="btn" id="btn-salvar-nome">Salvar nome</button>
+    <p><strong>E-mail:</strong> <span id="conta-email"></span></p>
+    <h3 style="margin-top:20px">Dar um feedback sobre o site</h3>
+    <div class="campo">
+      <textarea id="feedback-texto" rows="3" placeholder="Conta pra gente o que achou do FotoMagia..."></textarea>
+    </div>
+    <button class="btn" id="btn-enviar-feedback">Enviar feedback</button>
+    <p id="status-feedback"></p>
+    <hr>
+    <h3>Excluir minha conta</h3>
+    <p>Isso apaga sua conta, suas pastas e todas as suas imagens. Não tem volta.</p>
+    <button class="btn btn-perigo" id="btn-excluir-conta">Excluir minha conta</button>
+    <div id="confirmar-excluir" style="display:none; margin-top:12px">
+      <p><strong>Tem certeza? Isso apaga tudo e não tem volta.</strong></p>
+      <button class="btn btn-perigo" id="btn-confirmar-excluir">Sim, excluir tudo</button>
+      <button class="btn btn-secundario" id="btn-cancelar-excluir">Cancelar</button>
+    </div>
+    <p id="status-conta"></p>
+    <p style="text-align:right"><button class="btn btn-secundario" id="fechar-conta">Fechar</button></p>
+  </div>
+</div>
+
 <!-- MODAL: CONFIGURAÇÕES DA GALERIA -->
 <div class="modal" id="modal-galeria">
   <div class="caixa-modal">
@@ -214,6 +244,6 @@
   </div>
 </div>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

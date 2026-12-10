@@ -46,7 +46,7 @@ if (!configurado) {
   $('aviso-config').style.display = 'block';
 } else {
   try {
-    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { storage: window.sessionStorage } });
     iniciar();
   } catch (err) {
     $('aviso-config').style.display = 'block';
@@ -68,14 +68,52 @@ $('btn-sair').addEventListener('click', async function () {
   await sb.auth.signOut();
   window.location.href = 'index.html';
 });
-$('nome-usuario').addEventListener('click', async function () {
-  const novo = prompt('Seu nome no site:', perfil.display_name || '');
-  if (!novo || novo.trim() === '') return;
-  const r = await sb.from('profiles').update({ display_name: novo.trim() }).eq('id', usuario.id);
+// ---------- Minha conta ----------
+$('nome-usuario').addEventListener('click', function () {
+  $('conta-nome').value = perfil.display_name || '';
+  $('conta-email').textContent = usuario.email || '';
+  $('confirmar-excluir').style.display = 'none';
+  $('status-conta').textContent = '';
+  $('status-feedback').textContent = '';
+  abrirModal('modal-conta');
+});
+$('fechar-conta').addEventListener('click', function () { fecharModal('modal-conta'); });
+$('btn-salvar-nome').addEventListener('click', async function () {
+  const novo = $('conta-nome').value.trim();
+  if (!novo) return erro('Escreva um nome.');
+  const r = await sb.from('profiles').update({ display_name: novo }).eq('id', usuario.id);
   if (r.error) return erro('Não deu para trocar o nome: ' + r.error.message);
-  perfil.display_name = novo.trim();
-  $('nome-usuario').textContent = novo.trim();
+  perfil.display_name = novo;
+  $('nome-usuario').textContent = novo;
   ok('Nome trocado.');
+});
+$('btn-enviar-feedback').addEventListener('click', async function () {
+  const texto = $('feedback-texto').value.trim();
+  if (!texto) return erro('Escreva seu feedback primeiro.');
+  const r = await sb.from('feedback').insert({ user_id: usuario.id, mensagem: texto });
+  if (r.error) return erro('Não deu para enviar: ' + r.error.message);
+  $('feedback-texto').value = '';
+  $('status-feedback').textContent = 'Obrigada pelo feedback!';
+});
+$('btn-excluir-conta').addEventListener('click', function () {
+  $('confirmar-excluir').style.display = 'block';
+});
+$('btn-cancelar-excluir').addEventListener('click', function () {
+  $('confirmar-excluir').style.display = 'none';
+});
+$('btn-confirmar-excluir').addEventListener('click', async function () {
+  $('status-conta').textContent = 'Excluindo sua conta... aguarde.';
+  try {
+    const lista = await sb.from('images').select('file_path').eq('user_id', usuario.id);
+    const caminhos = (lista.data || []).map(function (i) { return i.file_path; });
+    if (caminhos.length) await sb.storage.from('images').remove(caminhos);
+    const r = await sb.rpc('delete_own_account');
+    if (r.error) throw new Error(r.error.message);
+    await sb.auth.signOut();
+    window.location.href = 'entrar.html';
+  } catch (err) {
+    $('status-conta').textContent = 'Não deu para excluir: ' + err.message;
+  }
 });
 
 // ---------- Galerias ----------
