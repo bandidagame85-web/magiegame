@@ -259,7 +259,9 @@ document.querySelectorAll('.modal').forEach(function (m) {
 
 // Clicar fora da imagem no visualizador fecha ele também
 $('visualizador').addEventListener('click', function (e) {
-  if (e.target === $('visualizador')) fecharVisualizador();
+  if (e.target.tagName === 'IMG') return;
+  if (e.target.closest && e.target.closest('button')) return;
+  fecharVisualizador();
 });
 
 $('menu-enviar').addEventListener('click', function (e) { e.preventDefault(); abrirEnvio(); });
@@ -461,24 +463,30 @@ function abrirCompartilhar(url, nome) {
   const nomeUsuario = (perfil && perfil.display_name) || (usuario && usuario.email ? usuario.email.split('@')[0] : 'FotoMagia');
   const linkMagie = window.location.origin + '/ver.html?u=' + encodeURIComponent(nomeUsuario) + '&f=' + encodeURIComponent(caminho) + '&n=' + encodeURIComponent(nome);
   const formatos = [
-    ['Link do FotoMagia', linkMagie],
-    ['Link', url],
-    ['Link direto', url],
-    ['Markdown (texto)', '[' + nome + '](' + url + ')'],
-    ['Markdown (imagem)', '![' + nome + '](' + url + ')'],
-    ['Miniatura para fóruns', '[url=' + url + '][img]' + mini + '[/img][/url]'],
-    ['Miniatura para sites', '<a href="' + url + '"><img src="' + mini + '"></a>'],
-    ['Hotlink para fóruns', '[url=' + url + '][img]' + url + '[/img][/url]'],
-    ['Hotlink para sites', '<a href="' + url + '"><img src="' + url + '"></a>']
+    ['Link do FotoMagia', linkMagie, '#7c3aed'],
+    ['Link', url, '#2563eb'],
+    ['Link direto', url, '#0d9488'],
+    ['Markdown (texto)', '[' + nome + '](' + url + ')', '#ea580c'],
+    ['Markdown (imagem)', '![' + nome + '](' + url + ')', '#db2777'],
+    ['Miniatura para fóruns', '[url=' + url + '][img]' + mini + '[/img][/url]', '#16a34a'],
+    ['Miniatura para sites', '<a href="' + url + '"><img src="' + mini + '"></a>', '#dc2626'],
+    ['Hotlink para fóruns', '[url=' + url + '][img]' + url + '[/img][/url]', '#4f46e5'],
+    ['Hotlink para sites', '<a href="' + url + '"><img src="' + url + '"></a>', '#b45309']
   ];
   const caixa = $('links-compartilhar');
   caixa.innerHTML = '';
   formatos.forEach(function (f) {
     const linha = document.createElement('div');
     linha.innerHTML = '<label></label><div class="link-linha"><input readonly><button class="mini-btn" type="button">Copiar</button></div>';
-    linha.querySelector('label').textContent = f[0];
+    const rotulo = linha.querySelector('label');
+    rotulo.textContent = f[0];
+    rotulo.style.color = f[2];
     linha.querySelector('input').value = f[1];
-    linha.querySelector('button').addEventListener('click', function (e) { copiar(f[1], e.target); });
+    const btnCopiar = linha.querySelector('button');
+    btnCopiar.style.background = f[2];
+    btnCopiar.style.borderColor = f[2];
+    btnCopiar.style.color = '#fff';
+    btnCopiar.addEventListener('click', function (e) { copiar(f[1], e.target); });
     caixa.appendChild(linha);
   });
   abrirModal('modal-compartilhar');
