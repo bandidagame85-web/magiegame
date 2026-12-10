@@ -111,3 +111,20 @@ p { line-height: 1.5; }
 .hero { background: linear-gradient(135deg, var(--roxo-escuro), var(--roxo), var(--roxo-claro)); color: #fff; border: none; border-radius: 12px; padding: 28px 20px; text-align: center; margin: 20px 0; box-shadow: 0 4px 16px rgba(76, 29, 149, .30); }
 .hero h1 { font-size: 32px; color: #fff; }
 .vazio { text-align: center; color: var(--cinza); padding: 30px 10px; }
+
+/* Página inicial: dois quadradinhos — Entrar e Criar conta */
+.duas-caixas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+.caixa-opcao { background: var(--branco); border: 2px solid var(--roxo-claro, #a855f7); border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 4px 16px rgba(76, 29, 149, .12); }
+.caixa-opcao h2 { margin-top: 0; }
+.caixa-opcao p { color: #555; }
+@media (max-width: 600px) { .duas-caixas { grid-template-columns: 1fr; } }
+
+/* Neon suave — identidade do MagieGame (roxo, diferente dos outros sites) */
+.btn { box-shadow: 0 0 14px rgba(250, 204, 21, .45); }
+.btn:hover { box-shadow: 0 0 20px rgba(250, 204, 21, .65); }
+.btn-secundario { box-shadow: 0 0 10px rgba(168, 85, 247, .25); }
+.btn-secundario:hover { box-shadow: 0 0 16px rgba(168, 85, 247, .45); }
+.campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--roxo-claro); box-shadow: 0 0 12px rgba(168, 85, 247, .45); }
+.topo .logo { text-shadow: 0 0 14px rgba(216, 180, 254, .9); }
+.caixa, .caixa-modal { box-shadow: 0 0 18px rgba(168, 85, 247, .18), 0 4px 16px rgba(76, 29, 149, .12); }
+.quadrado:hover { box-shadow: 0 0 16px rgba(168, 85, 247, .35), 0 8px 20px rgba(76, 29, 149, .22); }
