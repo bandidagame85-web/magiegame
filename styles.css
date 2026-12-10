@@ -22,9 +22,12 @@ button { cursor: pointer; }
 .topo { background: var(--topo); color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; }
 .logo { font-size: 24px; font-weight: bold; color: #fff; text-decoration: none; white-space: nowrap; }
 .logo span { color: var(--amarelo); }
-.topo nav { display: flex; gap: 14px; flex-wrap: wrap; }
-.topo nav a { color: #ddd; text-decoration: none; font-size: 15px; }
-.topo nav a:hover, .topo nav a.ativo { color: #fff; text-decoration: underline; }
+.topo nav { display: flex; gap: 12px; flex-wrap: wrap; }
+.topo nav a { color: #fff; text-decoration: none; font-size: 18px; font-weight: bold; padding: 10px 18px; border-radius: 8px; background: #444; border: 1px solid #666; }
+.topo nav a:hover { background: #555; text-decoration: none; }
+.topo nav a.ativo { background: var(--amarelo); color: #222; border-color: var(--amarelo); text-decoration: none; }
+.topo nav a#menu-enviar { background: var(--amarelo); color: #222; border-color: var(--amarelo); }
+.topo nav a#menu-enviar:hover { background: var(--amarelo-escuro); }
 .topo .direita { margin-left: auto; display: flex; gap: 10px; align-items: center; }
 .nome-usuario { background: none; border: none; color: #fff; font-size: 15px; text-decoration: underline; }
 .btn-sair { background: #444; color: #fff; border: 1px solid #666; border-radius: 6px; padding: 6px 12px; }
@@ -38,8 +41,10 @@ p { line-height: 1.5; }
 .migalha a { color: var(--cinza); }
 
 /* Botões */
-.btn { display: inline-block; background: var(--amarelo); border: none; border-radius: 6px; padding: 10px 18px; font-size: 15px; font-weight: bold; color: #222; text-decoration: none; }
+.btn { display: inline-block; background: var(--amarelo); border: none; border-radius: 6px; padding: 12px 22px; font-size: 17px; font-weight: bold; color: #222; text-decoration: none; }
 .btn:hover { background: var(--amarelo-escuro); }
+/* Botão Enviar dentro da galeria: bem grande e visível */
+#btn-enviar { font-size: 20px; padding: 14px 30px; }
 .btn-secundario { background: #eee; border: 1px solid var(--borda); color: #222; font-weight: normal; }
 .btn-perigo { background: var(--vermelho); color: #fff; }
 .btn-verde { background: var(--verde); color: #fff; }
@@ -95,7 +100,7 @@ p { line-height: 1.5; }
 
 /* Rodapé */
 .rodape { text-align: center; color: var(--cinza); font-size: 13px; padding: 24px 12px; }
-.rodape a { color: var(--cinza); margin: 0 6px; }
+.rodape a { color: var(--cinza); margin: 0 6px; font-size: 16px; font-weight: bold; }
 .hero { background: #fff; border: 1px solid var(--borda); border-radius: 10px; padding: 28px 20px; text-align: center; margin: 20px 0; }
 .hero h1 { font-size: 32px; }
 .vazio { text-align: center; color: var(--cinza); padding: 30px 10px; }
