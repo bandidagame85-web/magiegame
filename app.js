@@ -380,16 +380,18 @@ $('btn-enviar-url').addEventListener('click', async function () {
   if (!gid) { $('status-url').textContent = 'Escolha uma galeria primeiro.'; return; }
   $('status-url').textContent = 'Baixando a imagem…';
   try {
-    // 1) tenta baixar direto no navegador
-    let resp = await fetch(url).catch(function () { return null; });
-    // 2) se o link é http, tenta a versão https dele
-    if ((!resp || !resp.ok) && url.indexOf('http://') === 0) {
-      resp = await fetch(url.replace('http://', 'https://')).catch(function () { return null; });
-    }
-    // 3) se o site bloqueia o download direto, o nosso servidor baixa por você
+    // 1) primeiro pelo nosso servidor: ele pede a imagem avisando a origem,
+    // e alguns sites (ex.: Photobucket) mandam a versão limpa, sem marca d'água.
+    // Baixar direto no navegador também funciona, mas pode vir com marca d'água.
+    let resp = await fetch('/api/baixar-imagem?url=' + encodeURIComponent(url)).catch(function () { return null; });
+    // 2) se o servidor não conseguiu, tenta baixar direto no navegador
     if (!resp || !resp.ok) {
+      resp = await fetch(url).catch(function () { return null; });
+    }
+    // 3) se o link é http, tenta a versão https dele
+    if ((!resp || !resp.ok) && url.indexOf('http://') === 0) {
       $('status-url').textContent = 'Tentando por outro caminho…';
-      resp = await fetch('/api/baixar-imagem?url=' + encodeURIComponent(url));
+      resp = await fetch(url.replace('http://', 'https://')).catch(function () { return null; });
     }
     if (!resp.ok) throw new Error('Não consegui baixar essa imagem. Tente baixar ela no seu computador e enviar pelo botão Enviar.');
     const blob = await resp.blob();
@@ -463,7 +465,12 @@ async function removerImagem(img) {
 function abrirCompartilhar(url, nome) {
   $('compartilhar-nome').textContent = nome;
   const mini = url; // miniatura = mesma imagem; o Supabase serve a imagem completa
+  // Link do MagieGame: com o nome do site e o nome de quem enviou (cada conta usa o seu).
+  const caminho = (url.split('/images/')[1] || '');
+  const nomeUsuario = (perfil && perfil.display_name) || (usuario && usuario.email ? usuario.email.split('@')[0] : 'MagieGame');
+  const linkMagie = window.location.origin + '/ver.html?u=' + encodeURIComponent(nomeUsuario) + '&f=' + encodeURIComponent(caminho) + '&n=' + encodeURIComponent(nome);
   const formatos = [
+    ['Link do MagieGame', linkMagie],
     ['Link', url],
     ['Link direto', url],
     ['Markdown (texto)', '[' + nome + '](' + url + ')'],

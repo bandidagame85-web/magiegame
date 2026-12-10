@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imagem — MagieGame</title>
+<link rel="stylesheet" href="styles.css?v=1">
+<script src="supabase-config.js"></script>
+<style>
+  .ver-foto { text-align: center; padding: 20px 12px 40px; }
+  .ver-foto img { max-width: 92vw; max-height: 70vh; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.25); background: #fff; }
+  .ver-autor { font-size: 18px; margin: 16px 0 4px; color: var(--roxo-escuro, #4c1d95); }
+  .ver-nome { color: #555; margin: 0 0 18px; word-break: break-all; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <a href="index.html" class="logo">MagieGame</a>
+  <nav>
+    <a href="index.html" class="btn-nav">Criar conta grátis</a>
+    <a href="entrar.html" class="btn-nav">Entrar</a>
+  </nav>
+</header>
+<main class="ver-foto">
+  <img id="ver-imagem" alt="Imagem compartilhada no MagieGame">
+  <p class="ver-autor" id="ver-autor"></p>
+  <p class="ver-nome" id="ver-nome"></p>
+  <p>
+    <a class="btn" id="ver-baixar" download>Baixar imagem</a>
+    <a class="btn btn-secundario" href="index.html">Guardar suas imagens no MagieGame</a>
+  </p>
+  <p id="ver-erro" style="display:none">Não consegui abrir essa imagem. O link pode estar incompleto.</p>
+</main>
+<script>
+(function () {
+  var p = new URLSearchParams(window.location.search);
+  var usuario = p.get('u') || '';
+  var caminho = p.get('f') || '';
+  var nome = p.get('n') || 'Imagem';
+  var cfg = window.MAGIE_GAME_CONFIG || {};
+  if (!caminho || !cfg.SUPABASE_URL) {
+    document.getElementById('ver-erro').style.display = 'block';
+    document.getElementById('ver-imagem').style.display = 'none';
+    return;
+  }
+  var url = cfg.SUPABASE_URL + '/storage/v1/object/public/images/' + caminho;
+  document.getElementById('ver-imagem').src = url;
+  document.getElementById('ver-autor').textContent = usuario ? ('Imagem de ' + usuario + ' no MagieGame') : 'Imagem no MagieGame';
+  document.getElementById('ver-nome').textContent = nome;
+  document.title = nome + ' — MagieGame';
+  var baixar = document.getElementById('ver-baixar');
+  baixar.href = url;
+  baixar.setAttribute('download', nome);
+})();
+</script>
+</body>
+</html>
