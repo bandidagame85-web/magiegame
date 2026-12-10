@@ -482,7 +482,6 @@ $('fechar-compartilhar').addEventListener('click', function () { fecharModal('mo
 
 // ---------- Premium ----------
 function abrirPremium() { abrirModal('modal-premium'); }
-$('menu-premium').addEventListener('click', function (e) { e.preventDefault(); abrirPremium(); });
 $('btn-premium-topo').addEventListener('click', abrirPremium);
 $('fechar-premium').addEventListener('click', function () { fecharModal('modal-premium'); });
 
