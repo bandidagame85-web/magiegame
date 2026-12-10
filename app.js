@@ -131,14 +131,47 @@ $('btn-criar-galeria').addEventListener('click', async function () {
   await carregarGalerias();
 });
 
+let galeriaEmEdicao = null;
+
 async function configurarGaleria(g) {
-  const novo = prompt('Nome da galeria:', g.name);
-  if (novo === null) return;
-  if (novo.trim() === '') return erro('O nome não pode ficar vazio.');
-  const r = await sb.from('galleries').update({ name: novo.trim() }).eq('id', g.id);
+  galeriaEmEdicao = g;
+  $('gal-nome').value = g.name;
+  abrirModal('modal-galeria');
+}
+
+$('fechar-galeria').addEventListener('click', function () { fecharModal('modal-galeria'); });
+
+$('btn-salvar-galeria').addEventListener('click', async function () {
+  if (!galeriaEmEdicao) return;
+  const novo = $('gal-nome').value.trim();
+  if (novo === '') return erro('O nome não pode ficar vazio.');
+  const r = await sb.from('galleries').update({ name: novo }).eq('id', galeriaEmEdicao.id);
   if (r.error) return erro(r.error.message);
+  fecharModal('modal-galeria');
+  galeriaEmEdicao = null;
+  if (galeriaAtual) { galeriaAtual.name = novo; $('nome-galeria-atual').textContent = novo; $('titulo-galeria').textContent = novo; }
+  await carregarGalerias();
+});
+
+async function removerGaleria(g) {
+  if (!confirm('Remover a galeria "' + g.name + '" e TODAS as imagens dela? Isso não tem volta.')) return;
+  const r = await sb.from('galleries').delete().eq('id', g.id);
+  if (r.error) return erro(r.error.message);
+  if (galeriaAtual && galeriaAtual.id === g.id) {
+    galeriaAtual = null;
+    $('tela-galeria').style.display = 'none';
+    $('tela-galerias').style.display = 'block';
+  }
   await carregarGalerias();
 }
+
+$('btn-excluir-galeria-modal').addEventListener('click', async function () {
+  if (!galeriaEmEdicao) return;
+  fecharModal('modal-galeria');
+  const g = galeriaEmEdicao;
+  galeriaEmEdicao = null;
+  await removerGaleria(g);
+});
 
 // ---------- Dentro da galeria ----------
 async function abrirGaleria(g) {
@@ -200,13 +233,7 @@ $('busca-imagem').addEventListener('input', mostrarImagens);
 
 $('btn-remover-galeria').addEventListener('click', async function () {
   if (!galeriaAtual) return;
-  if (!confirm('Remover a galeria "' + galeriaAtual.name + '" e TODAS as imagens dela? Isso não tem volta.')) return;
-  const r = await sb.from('galleries').delete().eq('id', galeriaAtual.id);
-  if (r.error) return erro(r.error.message);
-  galeriaAtual = null;
-  $('tela-galeria').style.display = 'none';
-  $('tela-galerias').style.display = 'block';
-  await carregarGalerias();
+  await removerGaleria(galeriaAtual);
 });
 
 $('btn-config-galeria').addEventListener('click', function () { if (galeriaAtual) configurarGaleria(galeriaAtual); });
