@@ -353,11 +353,16 @@ $('btn-enviar-url').addEventListener('click', async function () {
   if (!gid) { $('status-url').textContent = 'Escolha uma galeria primeiro.'; return; }
   $('status-url').textContent = 'Baixando a imagem…';
   try {
+    // 1) tenta baixar direto no navegador
     let resp = await fetch(url).catch(function () { return null; });
+    // 2) se o link é http, tenta a versão https dele
+    if ((!resp || !resp.ok) && url.indexOf('http://') === 0) {
+      resp = await fetch(url.replace('http://', 'https://')).catch(function () { return null; });
+    }
+    // 3) se o site bloqueia o download direto, o nosso servidor baixa por você
     if (!resp || !resp.ok) {
-      // Alguns sites bloqueiam baixar direto; tenta por um servidor intermediário
       $('status-url').textContent = 'Tentando por outro caminho…';
-      resp = await fetch('https://images.weserv.net/?url=' + encodeURIComponent(url.replace(/^https?:\/\//, '')));
+      resp = await fetch('/api/baixar-imagem?url=' + encodeURIComponent(url));
     }
     if (!resp.ok) throw new Error('Não consegui baixar essa imagem. Tente baixar ela no seu computador e enviar pelo botão Enviar.');
     const blob = await resp.blob();
