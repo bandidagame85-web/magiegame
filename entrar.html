@@ -19,9 +19,9 @@
   .btn-entrar:disabled { opacity: .6; cursor: not-allowed; }
   .links-entrar { text-align: center; margin-top: 16px; font-size: 14px; }
   .links-entrar a { color: #7c3aed; }
-  .tarja-criar { background: rgba(255,255,255,.95); border-radius: 12px; padding: 16px 20px; max-width: 460px; margin: 0 auto 20px; border: 1px solid rgba(168, 85, 247, .4); box-shadow: 0 0 18px rgba(168, 85, 247, .35), 0 8px 24px rgba(0,0,0,.25); text-align: center; }
-  .tarja-criar p { margin: 0 0 10px; color: #4c1d95; font-weight: bold; }
-  .tarja-criar .btn { display: inline-block; box-shadow: 0 0 14px rgba(250, 204, 21, .5); }
+  .ou { text-align: center; color: #999; margin: 18px 0 6px; }
+  .sem-conta { text-align: center; color: #666; margin: 0 0 10px; }
+  .btn-criar { display: block; width: 100%; text-align: center; box-sizing: border-box; }
   #carregando-login { display: none; text-align: center; color: #7c3aed; margin: 10px 0; font-weight: bold; }
 </style>
 </head>
@@ -55,33 +55,9 @@
       <p id="carregando-login">Entrando... aguarde.</p>
     </form>
     <p class="links-entrar"><a href="#" id="link-esqueci">Esqueci minha senha</a></p>
-  </div>
-  <div class="tarja-criar">
-    <p>Ainda não tem uma conta?</p>
-    <a class="btn" href="#criar-conta">Criar conta grátis</a>
-  </div>
-  <div class="caixa-entrar" id="criar-conta" style="margin-top:0">
-    <h1>Criar conta</h1>
-    <p class="sub">Cada pessoa tem sua própria conta. Suas imagens só aparecem para você.</p>
-    <div class="erro" id="erro-cadastro"></div>
-    <div class="sucesso" id="ok-cadastro">Conta criada! Agora entre aqui em cima com seu e-mail e sua senha.</div>
-    <form id="form-cadastro">
-      <div class="campo">
-        <label for="cad-nome">Seu nome</label>
-        <input id="cad-nome" type="text" placeholder="Ex.: Marilia" required>
-      </div>
-      <div class="campo">
-        <label for="cad-email">E-mail</label>
-        <input id="cad-email" type="email" placeholder="voce@exemplo.com" required>
-      </div>
-      <div class="campo">
-        <label for="cad-senha">Senha</label>
-        <input id="cad-senha" type="password" placeholder="Crie uma senha (mínimo 6 letras/números)" required minlength="6">
-        <small>Nunca compartilhe sua senha com ninguém — nem com quem fez o site.</small>
-      </div>
-      <button class="btn-entrar" type="submit" id="btn-cadastro">Criar minha conta</button>
-      <p id="carregando-cadastro" style="display:none">Criando sua conta... aguarde, pode demorar uns 20 segundos. Não clique de novo.</p>
-    </form>
+    <p class="ou">— ou —</p>
+    <p class="sem-conta">Ainda não tem uma conta?</p>
+    <a class="btn btn-criar" href="criar-conta.html">Criar conta grátis</a>
   </div>
 </main>
 
@@ -168,40 +144,6 @@ document.getElementById('link-esqueci').addEventListener('click', async function
   if (r.error) return mostrarErro('erro-login', r.error.message);
   mostrarErro('erro-login', 'Enviamos um link de recuperação para seu e-mail. Olhe a caixa de entrada (e o spam).');
   document.getElementById('erro-login').style.background = '#d4edda';
-});
-
-// Criar conta (na mesma página, logo abaixo do login)
-document.getElementById('form-cadastro').addEventListener('submit', async function (e) {
-  e.preventDefault();
-  if (!sb) return mostrarErro('erro-cadastro', 'O site ainda não foi configurado no Supabase.');
-  const botao = document.getElementById('btn-cadastro');
-  if (botao.disabled) return;
-  botao.disabled = true;
-  botao.textContent = 'Criando... aguarde';
-  document.getElementById('carregando-cadastro').style.display = 'block';
-  document.getElementById('erro-cadastro').style.display = 'none';
-  const nome = document.getElementById('cad-nome').value.trim();
-  const email = document.getElementById('cad-email').value.trim();
-  const senha = document.getElementById('cad-senha').value;
-  let r;
-  try {
-    r = await sb.auth.signUp({
-      email: email,
-      password: senha,
-      options: { data: { display_name: nome } }
-    });
-  } catch (err) {
-    botao.disabled = false;
-    botao.textContent = 'Criar minha conta';
-    document.getElementById('carregando-cadastro').style.display = 'none';
-    return mostrarErro('erro-cadastro', 'Não deu para criar a conta: ' + (err.message || 'tente de novo em alguns minutos.'));
-  }
-  botao.disabled = false;
-  botao.textContent = 'Criar minha conta';
-  document.getElementById('carregando-cadastro').style.display = 'none';
-  if (r.error) return mostrarErro('erro-cadastro', 'Não deu para criar a conta: ' + r.error.message + ' Se for limite de e-mail, espere um pouco e tente de novo.');
-  document.getElementById('ok-cadastro').style.display = 'block';
-  document.getElementById('erro-cadastro').style.display = 'none';
 });
 </script>
 </body>
