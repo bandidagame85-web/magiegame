@@ -62,7 +62,8 @@
         <input id="cad-senha" type="password" placeholder="Crie uma senha (mínimo 6 letras/números)" required minlength="6">
         <small>Nunca compartilhe sua senha com ninguém — nem com quem fez o site.</small>
       </div>
-      <button class="btn" type="submit">Criar minha conta</button>
+      <button class="btn" type="submit" id="btn-cadastro">Criar minha conta</button>
+      <p id="carregando-cadastro" style="display:none">Criando sua conta... aguarde, pode demorar uns 20 segundos. Não clique de novo.</p>
     </form>
   </div>
 
@@ -145,15 +146,32 @@ if (supabase) {
 document.getElementById('form-cadastro').addEventListener('submit', async function (e) {
   e.preventDefault();
   if (!supabase) return mostrarErro('erro-cadastro', 'O site ainda não foi configurado no Supabase. Veja o README.md.');
+  const botao = document.getElementById('btn-cadastro');
+  if (botao.disabled) return;
+  botao.disabled = true;
+  botao.textContent = 'Criando... aguarde';
+  document.getElementById('carregando-cadastro').style.display = 'block';
+  document.getElementById('erro-cadastro').style.display = 'none';
   const nome = document.getElementById('cad-nome').value.trim();
   const email = document.getElementById('cad-email').value.trim();
   const senha = document.getElementById('cad-senha').value;
-  const r = await supabase.auth.signUp({
-    email: email,
-    password: senha,
-    options: { data: { display_name: nome } }
-  });
-  if (r.error) return mostrarErro('erro-cadastro', 'Não deu para criar a conta: ' + r.error.message);
+  let r;
+  try {
+    r = await supabase.auth.signUp({
+      email: email,
+      password: senha,
+      options: { data: { display_name: nome } }
+    });
+  } catch (err) {
+    botao.disabled = false;
+    botao.textContent = 'Criar minha conta';
+    document.getElementById('carregando-cadastro').style.display = 'none';
+    return mostrarErro('erro-cadastro', 'Não deu para criar a conta: ' + (err.message || 'tente de novo em alguns minutos.'));
+  }
+  botao.disabled = false;
+  botao.textContent = 'Criar minha conta';
+  document.getElementById('carregando-cadastro').style.display = 'none';
+  if (r.error) return mostrarErro('erro-cadastro', 'Não deu para criar a conta: ' + r.error.message + ' Se for limite de e-mail, espere um pouco e tente de novo.');
   document.getElementById('ok-cadastro').style.display = 'block';
   document.getElementById('erro-cadastro').style.display = 'none';
 });
