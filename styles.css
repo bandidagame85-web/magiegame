@@ -62,6 +62,7 @@ p { line-height: 1.5; }
 .campo small { color: var(--cinza); }
 .linha { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
 .linha .campo { flex: 1; min-width: 180px; }
+.linha .campo-busca { flex: 0 1 220px; min-width: 160px; }
 .caixa { background: var(--branco); border: 1px solid #e3d9f7; border-radius: 12px; padding: 20px; max-width: 520px; margin: 20px auto; box-shadow: 0 4px 16px rgba(76, 29, 149, .12); }
 .erro { background: #fdecea; color: #a00; border: 1px solid #f5c6cb; border-radius: 6px; padding: 10px; margin: 10px 0; display: none; }
 .aviso { background: #fff3cd; border: 1px solid #ffe08a; border-radius: 6px; padding: 12px; margin: 12px 0; }
