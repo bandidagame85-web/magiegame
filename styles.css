@@ -125,11 +125,15 @@ p { line-height: 1.5; }
 .btn-secundario { box-shadow: 0 0 10px rgba(168, 85, 247, .25); }
 .btn-secundario:hover { box-shadow: 0 0 16px rgba(168, 85, 247, .45); }
 .campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--roxo-claro); box-shadow: 0 0 12px rgba(168, 85, 247, .45); }
-.topo .logo { text-shadow: 0 0 14px rgba(216, 180, 254, .9); }
+.topo .logo { font-size: 28px; text-shadow: 0 0 18px rgba(216, 180, 254, 1), 0 0 34px rgba(168, 85, 247, .8); }
 .caixa, .caixa-modal { box-shadow: 0 0 18px rgba(168, 85, 247, .18), 0 4px 16px rgba(76, 29, 149, .12); }
 .quadrado:hover { box-shadow: 0 0 16px rgba(168, 85, 247, .35), 0 8px 20px rgba(76, 29, 149, .22); }
 
 /* Logo FotoMagia */
 .logo { display: inline-flex; align-items: center; gap: 8px; }
-.logo-icone { height: 36px; width: 36px; border-radius: 10px; vertical-align: middle; box-shadow: 0 0 12px rgba(168, 85, 247, .7); }
-.logo-grande { display: block; max-width: 360px; width: 92%; margin: 40px auto 0; border-radius: 18px; box-shadow: 0 0 30px rgba(168, 85, 247, .55); }
+.logo-icone { height: 46px; width: 46px; border-radius: 12px; vertical-align: middle; box-shadow: 0 0 18px rgba(216, 180, 254, .9); }
+.logo-grande { display: block; max-width: 460px; width: 94%; margin: 32px auto 0; border-radius: 20px; border: 1px solid rgba(216, 180, 254, .55); box-shadow: 0 0 44px rgba(168, 85, 247, .75), 0 0 90px rgba(168, 85, 247, .35); animation: brilho-logo 2.8s ease-in-out infinite; }
+@keyframes brilho-logo {
+  0%, 100% { box-shadow: 0 0 36px rgba(168, 85, 247, .6), 0 0 70px rgba(168, 85, 247, .3); }
+  50% { box-shadow: 0 0 56px rgba(216, 180, 254, .95), 0 0 110px rgba(168, 85, 247, .55); }
+}
