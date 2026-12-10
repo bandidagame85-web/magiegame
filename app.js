@@ -55,7 +55,7 @@ if (!configurado) {
 
 async function iniciar() {
   const sessao = await sb.auth.getSession();
-  if (!sessao.data.session) { window.location.href = 'index.html'; return; }
+  if (!sessao.data.session) { window.location.href = 'entrar.html'; return; }
   usuario = sessao.data.session.user;
   const p = await sb.from('profiles').select('*').eq('id', usuario.id).single();
   perfil = p.data || { display_name: usuario.email.split('@')[0] };
