@@ -59,12 +59,12 @@ const cfg = window.MAGIE_GAME_CONFIG || {};
 const configurado = cfg.SUPABASE_URL && cfg.SUPABASE_URL.indexOf('COLOQUE_AQUI') === -1
   && cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_ANON_KEY.indexOf('COLOQUE_AQUI') === -1;
 
-let supabase = null;
+let sb = null;
 function statusLogin(t) { var el = document.getElementById('status-login'); if (el) el.textContent = 'v5 - ' + t; }
 statusLogin('script rodando...');
 try {
   if (configurado && window.supabase) {
-    supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
     statusLogin('sistema carregado, pronto para entrar');
   } else {
     statusLogin('sistema NAO carregou (config ou biblioteca faltando)');
@@ -82,7 +82,7 @@ function mostrarErro(id, msg) {
 
 // Se já estiver logado, vai direto para o aplicativo
 if (supabase) {
-  supabase.auth.getSession().then(function (r) {
+  sb.auth.getSession().then(function (r) {
     if (r.data && r.data.session) window.location.href = 'app.html';
   });
 }
@@ -106,7 +106,7 @@ async function entrar() {
   let r;
   try {
     statusLogin('falando com o servidor...');
-    r = await supabase.auth.signInWithPassword({ email: email, password: senha });
+    r = await sb.auth.signInWithPassword({ email: email, password: senha });
     statusLogin('servidor respondeu');
   } catch (err) {
     botao.disabled = false;
@@ -133,7 +133,7 @@ document.getElementById('link-esqueci').addEventListener('click', async function
   const email = document.getElementById('login-email').value.trim();
   if (!email) return mostrarErro('erro-login', 'Digite seu e-mail no campo acima e clique de novo em “Esqueci minha senha”.');
   if (!supabase) return mostrarErro('erro-login', 'O site ainda não foi configurado no Supabase.');
-  const r = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/entrar.html' });
+  const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/entrar.html' });
   if (r.error) return mostrarErro('erro-login', r.error.message);
   mostrarErro('erro-login', 'Enviamos um link de recuperação para seu e-mail. Olhe a caixa de entrada (e o spam).');
   document.getElementById('erro-login').style.background = '#d4edda';

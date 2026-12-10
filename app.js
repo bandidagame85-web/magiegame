@@ -6,7 +6,7 @@ const cfg = window.MAGIE_GAME_CONFIG || {};
 const configurado = cfg.SUPABASE_URL && cfg.SUPABASE_URL.indexOf('COLOQUE_AQUI') === -1
   && cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_ANON_KEY.indexOf('COLOQUE_AQUI') === -1;
 
-let supabase = null;
+let sb = null;
 let usuario = null;
 let perfil = null;
 let galerias = [];
@@ -29,7 +29,7 @@ function ok(msg) {
   setTimeout(function () { el.style.display = 'none'; }, 4000);
 }
 function urlPublica(path) {
-  return supabase.storage.from('images').getPublicUrl(path).data.publicUrl;
+  return sb.storage.from('images').getPublicUrl(path).data.publicUrl;
 }
 function nomeSeguro(nome) {
   return nome.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -46,7 +46,7 @@ if (!configurado) {
   $('aviso-config').style.display = 'block';
 } else {
   try {
-    supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
     iniciar();
   } catch (err) {
     $('aviso-config').style.display = 'block';
@@ -54,10 +54,10 @@ if (!configurado) {
 }
 
 async function iniciar() {
-  const sessao = await supabase.auth.getSession();
+  const sessao = await sb.auth.getSession();
   if (!sessao.data.session) { window.location.href = 'index.html'; return; }
   usuario = sessao.data.session.user;
-  const p = await supabase.from('profiles').select('*').eq('id', usuario.id).single();
+  const p = await sb.from('profiles').select('*').eq('id', usuario.id).single();
   perfil = p.data || { display_name: usuario.email.split('@')[0] };
   $('nome-usuario').textContent = perfil.display_name || usuario.email;
   await carregarGalerias();
@@ -65,13 +65,13 @@ async function iniciar() {
 
 // ---------- Conta ----------
 $('btn-sair').addEventListener('click', async function () {
-  await supabase.auth.signOut();
+  await sb.auth.signOut();
   window.location.href = 'index.html';
 });
 $('nome-usuario').addEventListener('click', async function () {
   const novo = prompt('Seu nome no site:', perfil.display_name || '');
   if (!novo || novo.trim() === '') return;
-  const r = await supabase.from('profiles').update({ display_name: novo.trim() }).eq('id', usuario.id);
+  const r = await sb.from('profiles').update({ display_name: novo.trim() }).eq('id', usuario.id);
   if (r.error) return erro('Não deu para trocar o nome: ' + r.error.message);
   perfil.display_name = novo.trim();
   $('nome-usuario').textContent = novo.trim();
@@ -80,12 +80,12 @@ $('nome-usuario').addEventListener('click', async function () {
 
 // ---------- Galerias ----------
 async function carregarGalerias() {
-  const r = await supabase.from('galleries').select('*').eq('user_id', usuario.id).order('created_at', { ascending: false });
+  const r = await sb.from('galleries').select('*').eq('user_id', usuario.id).order('created_at', { ascending: false });
   if (r.error) return erro('Não consegui carregar suas galerias: ' + r.error.message);
   galerias = r.data || [];
   // Conta imagens e capa de cada galeria
   for (const g of galerias) {
-    const imgs = await supabase.from('images').select('id,file_path,is_cover').eq('gallery_id', g.id);
+    const imgs = await sb.from('images').select('id,file_path,is_cover').eq('gallery_id', g.id);
     g._total = (imgs.data || []).length;
     const capa = (imgs.data || []).find(function (i) { return i.is_cover; }) || (imgs.data || [])[0];
     g._capa = capa ? urlPublica(capa.file_path) : null;
@@ -121,7 +121,7 @@ $('busca-galeria').addEventListener('input', mostrarGalerias);
 $('btn-criar-galeria').addEventListener('click', async function () {
   const nome = $('nome-galeria').value.trim();
   if (!nome) return erro('Escreva o nome da galeria primeiro.');
-  const r = await supabase.from('galleries').insert({ user_id: usuario.id, name: nome }).select().single();
+  const r = await sb.from('galleries').insert({ user_id: usuario.id, name: nome }).select().single();
   if (r.error) return erro('Não deu para criar a galeria: ' + r.error.message);
   $('nome-galeria').value = '';
   ok('Galeria criada.');
@@ -132,7 +132,7 @@ async function configurarGaleria(g) {
   const novo = prompt('Nome da galeria:', g.name);
   if (novo === null) return;
   if (novo.trim() === '') return erro('O nome não pode ficar vazio.');
-  const r = await supabase.from('galleries').update({ name: novo.trim() }).eq('id', g.id);
+  const r = await sb.from('galleries').update({ name: novo.trim() }).eq('id', g.id);
   if (r.error) return erro(r.error.message);
   await carregarGalerias();
 }
@@ -156,7 +156,7 @@ $('voltar-galerias').addEventListener('click', async function (e) {
 });
 
 async function carregarImagens() {
-  const r = await supabase.from('images').select('*').eq('gallery_id', galeriaAtual.id).order('created_at', { ascending: false });
+  const r = await sb.from('images').select('*').eq('gallery_id', galeriaAtual.id).order('created_at', { ascending: false });
   if (r.error) return erro('Não consegui carregar as imagens: ' + r.error.message);
   const agora = new Date();
   imagensAtuais = (r.data || []).filter(function (i) { return !i.expires_at || new Date(i.expires_at) > agora; });
@@ -198,7 +198,7 @@ $('busca-imagem').addEventListener('input', mostrarImagens);
 $('btn-remover-galeria').addEventListener('click', async function () {
   if (!galeriaAtual) return;
   if (!confirm('Remover a galeria "' + galeriaAtual.name + '" e TODAS as imagens dela? Isso não tem volta.')) return;
-  const r = await supabase.from('galleries').delete().eq('id', galeriaAtual.id);
+  const r = await sb.from('galleries').delete().eq('id', galeriaAtual.id);
   if (r.error) return erro(r.error.message);
   galeriaAtual = null;
   $('tela-galeria').style.display = 'none';
@@ -261,10 +261,10 @@ async function enviarArquivos(arquivos) {
     try {
       const blob = maxLado ? await redimensionar(arquivo, maxLado) : arquivo;
       const caminho = usuario.id + '/' + galeriaAtual.id + '/' + Date.now() + '-' + nomeSeguro(arquivo.name);
-      const up = await supabase.storage.from('images').upload(caminho, blob, { contentType: arquivo.type || 'image/jpeg', upsert: false });
+      const up = await sb.storage.from('images').upload(caminho, blob, { contentType: arquivo.type || 'image/jpeg', upsert: false });
       if (up.error) throw new Error(up.error.message);
       const expires = validadeSeg ? new Date(Date.now() + validadeSeg * 1000).toISOString() : null;
-      const ins = await supabase.from('images').insert({
+      const ins = await sb.from('images').insert({
         user_id: usuario.id,
         gallery_id: galeriaAtual.id,
         file_name: arquivo.name,
@@ -320,9 +320,9 @@ $('btn-enviar-url').addEventListener('click', async function () {
     const blob = await resp.blob();
     const nome = url.split('/').pop().split('?')[0] || 'imagem.jpg';
     const caminho = usuario.id + '/' + galeriaAtual.id + '/' + Date.now() + '-' + nomeSeguro(nome);
-    const up = await supabase.storage.from('images').upload(caminho, blob, { contentType: blob.type || 'image/jpeg' });
+    const up = await sb.storage.from('images').upload(caminho, blob, { contentType: blob.type || 'image/jpeg' });
     if (up.error) throw new Error(up.error.message);
-    await supabase.from('images').insert({
+    await sb.from('images').insert({
       user_id: usuario.id, gallery_id: galeriaAtual.id,
       file_name: nome, file_path: caminho, original_name: nome,
       size_bytes: blob.size, mime_type: blob.type
@@ -357,9 +357,9 @@ $('btn-salvar-imagem').addEventListener('click', async function () {
   const novaGaleria = $('img-galeria').value;
   const querCapa = $('img-capa').checked;
   if (querCapa) {
-    await supabase.from('images').update({ is_cover: false }).eq('gallery_id', novaGaleria);
+    await sb.from('images').update({ is_cover: false }).eq('gallery_id', novaGaleria);
   }
-  const r = await supabase.from('images').update({
+  const r = await sb.from('images').update({
     file_name: $('img-nome').value.trim(),
     description: $('img-descricao').value.trim(),
     gallery_id: novaGaleria,
@@ -376,8 +376,8 @@ $('btn-remover-imagem-modal').addEventListener('click', async function () {
 
 async function removerImagem(img) {
   if (!confirm('Remover esta imagem? Isso não tem volta.')) return;
-  await supabase.storage.from('images').remove([img.file_path]);
-  const r = await supabase.from('images').delete().eq('id', img.id);
+  await sb.storage.from('images').remove([img.file_path]);
+  const r = await sb.from('images').delete().eq('id', img.id);
   if (r.error) return erro(r.error.message);
   fecharVisualizador();
   await carregarImagens();

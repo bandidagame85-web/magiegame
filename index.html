@@ -100,10 +100,10 @@ const cfg = window.MAGIE_GAME_CONFIG || {};
 const configurado = cfg.SUPABASE_URL && cfg.SUPABASE_URL.indexOf('COLOQUE_AQUI') === -1
   && cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_ANON_KEY.indexOf('COLOQUE_AQUI') === -1;
 
-let supabase = null;
+let sb = null;
 try {
   if (configurado && window.supabase) {
-    supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
   } else {
     document.getElementById('aviso-config').style.display = 'block';
   }
@@ -125,7 +125,7 @@ document.getElementById('link-premium2').addEventListener('click', abrirPremium)
 
 // Se já estiver logado, vai direto para o aplicativo
 if (supabase) {
-  supabase.auth.getSession().then(function (r) {
+  sb.auth.getSession().then(function (r) {
     if (r.data && r.data.session) window.location.href = 'app.html';
   });
 }
@@ -144,7 +144,7 @@ document.getElementById('form-cadastro').addEventListener('submit', async functi
   const senha = document.getElementById('cad-senha').value;
   let r;
   try {
-    r = await supabase.auth.signUp({
+    r = await sb.auth.signUp({
       email: email,
       password: senha,
       options: { data: { display_name: nome } }
