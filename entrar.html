@@ -85,13 +85,6 @@ function mostrarErro(id, msg) {
   el.style.display = 'block';
 }
 
-// Se já estiver logado, vai direto para o aplicativo
-if (supabase) {
-  sb.auth.getSession().then(function (r) {
-    if (r.data && r.data.session) window.location.href = 'app.html';
-  });
-}
-
 document.getElementById('form-login').addEventListener('submit', function (e) {
   e.preventDefault();
   entrar();
