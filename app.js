@@ -40,6 +40,15 @@ async function subirParaCofre(caminho, blob, tipo) {
     const sessao = await sb.auth.getSession();
     const token = sessao.data.session && sessao.data.session.access_token;
     if (!token) return null;
+    // Até 4 MB vai pelo servidor do FotoMagia (garantido); maior que isso, direto.
+    if (blob.size <= 4000000) {
+      const rs = await fetch('/api/subir?c=' + encodeURIComponent(caminho), {
+        method: 'POST',
+        headers: { 'Content-Type': tipo || 'image/jpeg', Authorization: 'Bearer ' + token },
+        body: blob
+      });
+      if (rs.ok) return (await rs.json()).urlPublica;
+    }
     const r = await fetch('/api/cofre', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
