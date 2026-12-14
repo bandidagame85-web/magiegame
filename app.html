@@ -120,14 +120,14 @@
 <div class="modal" id="modal-url">
   <div class="caixa-modal">
     <h2>Enviar via URL</h2>
-    <p>Cole o endereço de uma imagem da internet. Ela será baixada e guardada na sua galeria.</p>
+    <p>Cole o endereço de uma imagem, ou vários de uma vez, um link por linha. Elas serão baixadas e guardadas na sua galeria.</p>
     <div class="campo">
       <label for="url-galeria">Galeria (pasta onde a imagem vai ficar)</label>
       <select id="url-galeria"></select>
     </div>
     <div class="campo">
-      <label for="input-url">Endereço da imagem (URL)</label>
-      <input id="input-url" type="url" placeholder="https://exemplo.com/foto.jpg" autocomplete="off">
+      <label for="input-url">Endereços das imagens (um link por linha)</label>
+      <textarea id="input-url" rows="6" placeholder="https://exemplo.com/foto1.jpg&#10;https://exemplo.com/foto2.jpg&#10;https://exemplo.com/foto3.jpg" autocomplete="off"></textarea>
     </div>
     <p id="status-url"></p>
     <button class="btn" id="btn-enviar-url">Enviar</button>
@@ -259,7 +259,7 @@
   </div>
 </div>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

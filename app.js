@@ -29,7 +29,48 @@ function ok(msg) {
   setTimeout(function () { el.style.display = 'none'; }, 4000);
 }
 function urlPublica(path) {
+  // Imagem no cofre grande já guarda o link direto completo.
+  if (path && path.indexOf('http') === 0) return path;
   return sb.storage.from('images').getPublicUrl(path).data.publicUrl;
+}
+// Envia pro cofre grande (10 GB grátis). Se ele não estiver ligado ou falhar,
+// devolve null e o envio cai no armazenamento antigo, sem perder a imagem.
+async function subirParaCofre(caminho, blob, tipo) {
+  try {
+    const sessao = await sb.auth.getSession();
+    const token = sessao.data.session && sessao.data.session.access_token;
+    if (!token) return null;
+    const r = await fetch('/api/cofre', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ acao: 'enviar', caminho: caminho })
+    });
+    if (!r.ok) return null;
+    const links = await r.json();
+    const envio = await fetch(links.urlAssinada, {
+      method: 'PUT',
+      headers: { 'Content-Type': tipo || 'image/jpeg' },
+      body: blob
+    });
+    if (!envio.ok) return null;
+    return links.urlPublica;
+  } catch (e) { return null; }
+}
+async function apagarDoCofre(url) {
+  try {
+    const caminho = new URL(url).searchParams.get('c') || decodeURIComponent(new URL(url).pathname.replace(/^\//, ''));
+    const sessao = await sb.auth.getSession();
+    const token = sessao.data.session && sessao.data.session.access_token;
+    if (!token) return;
+    const r = await fetch('/api/cofre', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ acao: 'apagar', caminho: caminho })
+    });
+    if (!r.ok) return;
+    const links = await r.json();
+    await fetch(links.urlAssinada, { method: 'DELETE' });
+  } catch (e) { /* apagar o registro continua mesmo se o cofre falhar */ }
 }
 function nomeSeguro(nome) {
   return nome.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -105,7 +146,7 @@ $('btn-confirmar-excluir').addEventListener('click', async function () {
   $('status-conta').textContent = 'Excluindo sua conta... aguarde.';
   try {
     const lista = await sb.from('images').select('file_path').eq('user_id', usuario.id);
-    const caminhos = (lista.data || []).map(function (i) { return i.file_path; });
+    const caminhos = (lista.data || []).map(function (i) { return i.file_path; }).filter(function (p) { return p && p.indexOf('http') !== 0; });
     if (caminhos.length) await sb.storage.from('images').remove(caminhos);
     const r = await sb.rpc('delete_own_account');
     if (r.error) throw new Error(r.error.message);
@@ -349,14 +390,18 @@ async function enviarArquivos(arquivos) {
       // GIF animado não passa pelo redimensionar: o desenho congela no 1º quadro e mata a animação
       const blob = (maxLado && arquivo.type !== 'image/gif') ? await redimensionar(arquivo, maxLado) : arquivo;
       const caminho = usuario.id + '/' + gid + '/' + Date.now() + '-' + nomeSeguro(arquivo.name);
-      const up = await sb.storage.from('images').upload(caminho, blob, { contentType: arquivo.type || 'image/jpeg', upsert: false });
-      if (up.error) throw new Error(up.error.message);
+      let guardadoEm = await subirParaCofre(caminho, blob, arquivo.type);
+      if (!guardadoEm) {
+        const up = await sb.storage.from('images').upload(caminho, blob, { contentType: arquivo.type || 'image/jpeg', upsert: false });
+        if (up.error) throw new Error(up.error.message);
+        guardadoEm = caminho;
+      }
       const expires = validadeSeg ? new Date(Date.now() + validadeSeg * 1000).toISOString() : null;
       const ins = await sb.from('images').insert({
         user_id: usuario.id,
         gallery_id: gid,
         file_name: arquivo.name,
-        file_path: caminho,
+        file_path: guardadoEm,
         original_name: arquivo.name,
         size_bytes: blob.size,
         mime_type: arquivo.type,
@@ -404,43 +449,80 @@ function abrirUrl() {
 }
 $('menu-enviar-url').addEventListener('click', function (e) { e.preventDefault(); abrirUrl(); });
 $('fechar-url').addEventListener('click', function () { fecharModal('modal-url'); });
-$('btn-enviar-url').addEventListener('click', async function () {
-  const url = $('input-url').value.trim();
-  if (!url) return;
-  const gid = $('url-galeria').value;
-  if (!gid) { $('status-url').textContent = 'Escolha uma galeria primeiro.'; return; }
-  $('status-url').textContent = 'Baixando a imagem…';
-  try {
-    // 1) primeiro pelo nosso servidor: ele pede a imagem avisando a origem,
-    // e alguns sites (ex.: Photobucket) mandam a versão limpa, sem marca d'água.
-    // Baixar direto no navegador também funciona, mas pode vir com marca d'água.
-    let resp = await fetch('/api/baixar-imagem?url=' + encodeURIComponent(url)).catch(function () { return null; });
-    // 2) se o servidor não conseguiu, tenta baixar direto no navegador
-    if (!resp || !resp.ok) {
-      resp = await fetch(url).catch(function () { return null; });
-    }
-    // 3) se o link é http, tenta a versão https dele
-    if ((!resp || !resp.ok) && url.indexOf('http://') === 0) {
-      $('status-url').textContent = 'Tentando por outro caminho…';
-      resp = await fetch(url.replace('http://', 'https://')).catch(function () { return null; });
-    }
-    if (!resp.ok) throw new Error('Não consegui baixar essa imagem. Tente baixar ela no seu computador e enviar pelo botão Enviar.');
-    const blob = await resp.blob();
-    const nome = url.split('/').pop().split('?')[0] || 'imagem.jpg';
-    const caminho = usuario.id + '/' + gid + '/' + Date.now() + '-' + nomeSeguro(nome);
+async function enviarUmaUrl(url, gid) {
+  // 1) primeiro pelo nosso servidor: ele pede a imagem avisando a origem,
+  // e alguns sites (ex.: Photobucket) mandam a versão limpa, sem marca d'água.
+  let resp = await fetch('/api/baixar-imagem?url=' + encodeURIComponent(url)).catch(function () { return null; });
+  // 2) se o servidor não conseguiu, tenta baixar direto no navegador
+  if (!resp || !resp.ok) {
+    resp = await fetch(url).catch(function () { return null; });
+  }
+  // 3) se o link é http, tenta a versão https dele
+  if ((!resp || !resp.ok) && url.indexOf('http://') === 0) {
+    resp = await fetch(url.replace('http://', 'https://')).catch(function () { return null; });
+  }
+  if (!resp || !resp.ok) throw new Error('não consegui baixar');
+  const blob = await resp.blob();
+  const nome = url.split('/').pop().split('?')[0] || 'imagem.jpg';
+  const caminho = usuario.id + '/' + gid + '/' + Date.now() + '-' + nomeSeguro(nome);
+  let guardadoEm = await subirParaCofre(caminho, blob, blob.type);
+  if (!guardadoEm) {
     const up = await sb.storage.from('images').upload(caminho, blob, { contentType: blob.type || 'image/jpeg' });
     if (up.error) throw new Error(up.error.message);
-    await sb.from('images').insert({
-      user_id: usuario.id, gallery_id: gid,
-      file_name: nome, file_path: caminho, original_name: nome,
-      size_bytes: blob.size, mime_type: blob.type
-    });
-    $('status-url').textContent = 'Pronto! Imagem guardada.';
+    guardadoEm = caminho;
+  }
+  const ins = await sb.from('images').insert({
+    user_id: usuario.id, gallery_id: gid,
+    file_name: nome, file_path: guardadoEm, original_name: nome,
+    size_bytes: blob.size, mime_type: blob.type
+  });
+  if (ins.error) throw new Error(ins.error.message);
+}
+
+$('btn-enviar-url').addEventListener('click', async function () {
+  // Aceita vários links de uma vez: um por linha, ou colados do Postimages
+  // naquele formato de fórum [url=...][img]link direto[/img][/url].
+  // Pega só os links diretos da imagem e ignora os links da página.
+  const achados = $('input-url').value.match(/https?:\/\/[^\s\[\]"'<>]+/gi) || [];
+  const diretos = achados.filter(function (l) {
+    return /\.(jpe?g|png|gif|webp|avif|bmp)(\?|$)/i.test(l);
+  });
+  const links = Array.from(new Set(diretos.length ? diretos : achados));
+  if (!links.length) { $('status-url').textContent = 'Cole pelo menos um link de imagem.'; return; }
+  const gid = $('url-galeria').value;
+  if (!gid) { $('status-url').textContent = 'Escolha uma galeria primeiro.'; return; }
+  $('btn-enviar-url').disabled = true;
+  const falharam = [];
+  let prontas = 0;
+  let feitas = 0;
+  let proxima = 0;
+  // Quatro de cada vez: álbum de 500-800 links anda rápido sem travar a página.
+  async function trabalhadora() {
+    while (proxima < links.length) {
+      const link = links[proxima++];
+      try {
+        await enviarUmaUrl(link, gid);
+        prontas++;
+      } catch (e2) {
+        falharam.push(link);
+      }
+      feitas++;
+      $('status-url').textContent = 'Guardando… ' + feitas + ' de ' + links.length + ' (' + prontas + ' prontas). Não feche esta página.';
+    }
+  }
+  await Promise.all([trabalhadora(), trabalhadora(), trabalhadora(), trabalhadora()]);
+  $('btn-enviar-url').disabled = false;
+  if (galeriaAtual && galeriaAtual.id === gid) await carregarImagens();
+  else await carregarGalerias();
+  if (!falharam.length) {
+    $('input-url').value = '';
+    $('status-url').textContent = 'Pronto! ' + prontas + (prontas === 1 ? ' imagem guardada.' : ' imagens guardadas.');
     fecharModal('modal-url');
-    if (galeriaAtual && galeriaAtual.id === gid) await carregarImagens();
-    else await carregarGalerias();
-  } catch (e2) {
-    $('status-url').textContent = 'Erro: ' + e2.message;
+    ok(prontas + (prontas === 1 ? ' imagem guardada.' : ' imagens guardadas.'));
+  } else {
+    // Deixa só os links que falharam na caixinha, pra tentar de novo sem recopiar tudo.
+    $('input-url').value = falharam.join('\n');
+    $('status-url').textContent = prontas + ' guardadas. ' + falharam.length + ' não deu pra baixar (ficaram na caixinha pra tentar de novo).';
   }
 });
 
@@ -485,7 +567,8 @@ $('btn-remover-imagem-modal').addEventListener('click', async function () {
 
 async function removerImagem(img) {
   if (!confirm('Remover esta imagem? Isso não tem volta.')) return;
-  await sb.storage.from('images').remove([img.file_path]);
+  if (img.file_path && img.file_path.indexOf('http') === 0) await apagarDoCofre(img.file_path);
+  else await sb.storage.from('images').remove([img.file_path]);
   const r = await sb.from('images').delete().eq('id', img.id);
   if (r.error) return erro(r.error.message);
   fecharVisualizador();
@@ -497,7 +580,7 @@ function abrirCompartilhar(url, nome) {
   $('compartilhar-nome').textContent = nome;
   const mini = url; // miniatura = mesma imagem; o Supabase serve a imagem completa
   // Link do FotoMagia: com o nome do site e o nome de quem enviou (cada conta usa o seu).
-  const caminho = (url.split('/images/')[1] || '');
+  const caminho = (url.split('/images/')[1] || url);
   const nomeUsuario = (perfil && perfil.display_name) || (usuario && usuario.email ? usuario.email.split('@')[0] : 'FotoMagia');
   const linkMagie = window.location.origin + '/ver.html?u=' + encodeURIComponent(nomeUsuario) + '&f=' + encodeURIComponent(caminho) + '&n=' + encodeURIComponent(nome);
   const formatos = [

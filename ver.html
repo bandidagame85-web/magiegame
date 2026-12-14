@@ -44,7 +44,7 @@
     document.getElementById('ver-imagem').style.display = 'none';
     return;
   }
-  var url = cfg.SUPABASE_URL + '/storage/v1/object/public/images/' + caminho;
+  var url = caminho.indexOf('http') === 0 ? caminho : cfg.SUPABASE_URL + '/storage/v1/object/public/images/' + caminho;
   document.getElementById('ver-imagem').src = url;
   document.getElementById('ver-autor').textContent = usuario ? ('Imagem de ' + usuario + ' no FotoMagia') : 'Imagem no FotoMagia';
   document.getElementById('ver-nome').textContent = nome;
