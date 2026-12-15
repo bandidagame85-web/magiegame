@@ -12,6 +12,8 @@ let perfil = null;
 let galerias = [];
 let imagensAtuais = [];
 let galeriaAtual = null;
+let modoSelecao = false;
+let selecionadas = new Set();
 let indiceView = 0;
 let imagemEmEdicao = null;
 
@@ -168,16 +170,23 @@ $('btn-confirmar-excluir').addEventListener('click', async function () {
 
 // ---------- Galerias ----------
 async function carregarGalerias() {
+  const vazio = $('vazio-galerias');
+  if (!galerias.length) { vazio.textContent = 'Carregando suas pastas…'; vazio.style.display = 'block'; }
   const r = await sb.from('galleries').select('*').eq('user_id', usuario.id).order('created_at', { ascending: false });
-  if (r.error) return erro('Não consegui carregar suas galerias: ' + r.error.message);
+  if (r.error) { vazio.textContent = 'Não consegui carregar suas pastas. Recarregue a página.'; return erro('Não consegui carregar suas galerias: ' + r.error.message); }
   galerias = r.data || [];
-  // Conta imagens e capa de cada galeria
-  for (const g of galerias) {
-    const imgs = await sb.from('images').select('id,file_path,is_cover').eq('gallery_id', g.id);
-    g._total = (imgs.data || []).length;
-    const capa = (imgs.data || []).find(function (i) { return i.is_cover; }) || (imgs.data || [])[0];
+  galerias.forEach(function (g) { g._total = '…'; g._capa = null; });
+  mostrarGalerias(); // mostra as pastas já, sem esperar as capas
+  // Uma consulta só para todas as imagens (antes era uma por pasta: demorava muito)
+  const imgs = await sb.from('images').select('gallery_id,file_path,is_cover').eq('user_id', usuario.id);
+  const porGaleria = {};
+  (imgs.data || []).forEach(function (i) { (porGaleria[i.gallery_id] = porGaleria[i.gallery_id] || []).push(i); });
+  galerias.forEach(function (g) {
+    const lista = porGaleria[g.id] || [];
+    g._total = lista.length;
+    const capa = lista.find(function (i) { return i.is_cover; }) || lista[0];
     g._capa = capa ? urlPublica(capa.file_path) : null;
-  }
+  });
   mostrarGalerias();
 }
 
@@ -191,7 +200,7 @@ function mostrarGalerias() {
     const botao = document.createElement('div');
     botao.className = 'quadrado';
     botao.innerHTML =
-      (g._capa ? '<img src="' + g._capa + '" alt="">' : '<div class="capa-vazia">Sem capa</div>') +
+      (g._capa ? '<img loading="lazy" decoding="async" src="' + g._capa + '" alt="">' : '<div class="capa-vazia">Sem capa</div>') +
       '<div class="info"><div class="nome"></div><div class="contagem">' + g._total + ' imagem(ns)</div></div>' +
       '<div class="acoes"><button class="mini-btn" type="button">Configurações</button></div>';
     botao.querySelector('.nome').textContent = g.name;
@@ -263,6 +272,7 @@ $('btn-excluir-galeria-modal').addEventListener('click', async function () {
 
 // ---------- Dentro da galeria ----------
 async function abrirGaleria(g) {
+  if (modoSelecao) sairSelecao();
   galeriaAtual = g;
   $('tela-galerias').style.display = 'none';
   $('tela-galeria').style.display = 'block';
@@ -298,20 +308,103 @@ function mostrarImagens() {
     const cartao = document.createElement('div');
     cartao.className = 'quadrado';
     cartao.innerHTML =
-      '<img src="' + url + '" alt="">' +
+      '<div class="caixinha">✓</div>' +
+      '<img loading="lazy" decoding="async" src="' + url + '" alt="">' +
       '<div class="info"><div class="nome"></div></div>' +
       '<div class="acoes">' +
       '<button class="mini-btn" type="button" data-a="config">Configurações</button>' +
       '<button class="mini-btn" type="button" data-a="compartilhar">Compartilhar</button>' +
       '</div>';
     cartao.querySelector('.nome').textContent = img.file_name || img.original_name || 'Imagem';
-    cartao.querySelector('img').addEventListener('click', function () { abrirVisualizador(idx); });
+    if (selecionadas.has(img.id)) cartao.classList.add('selecionada');
+    cartao.querySelector('.caixinha').addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!modoSelecao) { modoSelecao = true; document.body.classList.add('selecionando'); $('barra-selecao').style.display = 'flex'; $('btn-selecionar').textContent = 'Cancelar seleção'; preencherSelectGaleria('sel-pasta', null); }
+      if (selecionadas.has(img.id)) { selecionadas.delete(img.id); cartao.classList.remove('selecionada'); }
+      else { selecionadas.add(img.id); cartao.classList.add('selecionada'); }
+      atualizarBarraSelecao();
+    });
+    cartao.querySelector('img').addEventListener('click', function () {
+      if (modoSelecao) {
+        if (selecionadas.has(img.id)) { selecionadas.delete(img.id); cartao.classList.remove('selecionada'); }
+        else { selecionadas.add(img.id); cartao.classList.add('selecionada'); }
+        atualizarBarraSelecao();
+      } else abrirVisualizador(idx);
+    });
     cartao.querySelector('[data-a="config"]').addEventListener('click', function (e) { e.stopPropagation(); abrirConfigImagem(img); });
     cartao.querySelector('[data-a="compartilhar"]').addEventListener('click', function (e) { e.stopPropagation(); abrirCompartilhar(url, img.file_name || img.original_name || 'Imagem'); });
     grade.appendChild(cartao);
   });
 }
 
+
+// ---------- Seleção em lote ----------
+function atualizarBarraSelecao() {
+  $('qtd-selecionadas').textContent = selecionadas.size + (selecionadas.size === 1 ? ' selecionada' : ' selecionadas');
+}
+function entrarSelecao() {
+  modoSelecao = true; selecionadas.clear();
+  document.body.classList.add('selecionando');
+  $('barra-selecao').style.display = 'flex';
+  $('btn-selecionar').textContent = 'Cancelar seleção';
+  preencherSelectGaleria('sel-pasta', null);
+  atualizarBarraSelecao(); mostrarImagens();
+}
+function sairSelecao() {
+  modoSelecao = false; selecionadas.clear();
+  document.body.classList.remove('selecionando');
+  $('barra-selecao').style.display = 'none';
+  $('btn-selecionar').textContent = 'Selecionar';
+  mostrarImagens();
+}
+$('btn-selecionar').addEventListener('click', function () { modoSelecao ? sairSelecao() : entrarSelecao(); });
+$('sel-cancelar').addEventListener('click', sairSelecao);
+$('sel-todas').addEventListener('click', function () {
+  imagensAtuais.forEach(function (i) { selecionadas.add(i.id); });
+  atualizarBarraSelecao(); mostrarImagens();
+});
+function imagensSelecionadas() { return imagensAtuais.filter(function (i) { return selecionadas.has(i.id); }); }
+$('sel-mover').addEventListener('click', async function () {
+  const lista = imagensSelecionadas(); if (!lista.length) return erro('Selecione pelo menos uma imagem.');
+  const destino = $('sel-pasta').value; if (!destino) return erro('Escolha a pasta de destino.');
+  const r = await sb.from('images').update({ gallery_id: destino }).in('id', lista.map(function (i) { return i.id; }));
+  if (r.error) return erro(r.error.message);
+  ok(lista.length + ' imagem(ns) movida(s).'); sairSelecao(); await carregarImagens();
+});
+$('sel-copiar').addEventListener('click', async function () {
+  const lista = imagensSelecionadas(); if (!lista.length) return erro('Selecione pelo menos uma imagem.');
+  const destino = $('sel-pasta').value; if (!destino) return erro('Escolha a pasta de destino.');
+  let feitas = 0;
+  for (const img of lista) {
+    try {
+      const resp = await fetch(urlPublica(img.file_path));
+      if (!resp.ok) throw new Error('não consegui baixar a imagem');
+      const blob = await resp.blob();
+      const caminho = usuario.id + '/' + destino + '/' + Date.now() + '-' + nomeSeguro(img.file_name || 'imagem.png');
+      let guardadoEm = await subirParaCofre(caminho, blob, blob.type || img.mime_type);
+      if (!guardadoEm) {
+        const up = await sb.storage.from('images').upload(caminho, blob, { contentType: blob.type || img.mime_type || 'image/png', upsert: false });
+        if (up.error) throw new Error(up.error.message);
+        guardadoEm = caminho;
+      }
+      const ins = await sb.from('images').insert({ user_id: usuario.id, gallery_id: destino, file_name: img.file_name, file_path: guardadoEm, original_name: img.original_name, size_bytes: blob.size, mime_type: blob.type || img.mime_type, expires_at: img.expires_at });
+      if (ins.error) throw new Error(ins.error.message);
+      feitas++;
+    } catch (e) { erro('Erro ao copiar ' + (img.file_name || '') + ': ' + e.message); }
+  }
+  ok(feitas + ' imagem(ns) copiada(s).'); sairSelecao();
+});
+$('sel-excluir').addEventListener('click', async function () {
+  const lista = imagensSelecionadas(); if (!lista.length) return erro('Selecione pelo menos uma imagem.');
+  if (!confirm('Excluir ' + lista.length + ' imagem(ns) de uma vez? Isso não tem volta.')) return;
+  for (const img of lista) {
+    if (img.file_path && img.file_path.indexOf('http') === 0) await apagarDoCofre(img.file_path);
+    else if (img.file_path) await sb.storage.from('images').remove([img.file_path]);
+  }
+  const r = await sb.from('images').delete().in('id', lista.map(function (i) { return i.id; }));
+  if (r.error) return erro(r.error.message);
+  ok(lista.length + ' imagem(ns) excluída(s).'); sairSelecao(); await carregarImagens();
+});
 
 $('btn-config-galeria').addEventListener('click', function () { if (galeriaAtual) configurarGaleria(galeriaAtual); });
 

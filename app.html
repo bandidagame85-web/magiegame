@@ -65,8 +65,18 @@
       <button class="btn btn-secundario" id="btn-compartilhar-galeria">Compartilhar</button>
       <button class="btn btn-secundario" id="btn-baixar-galeria">Baixar galeria</button>
       <button class="btn btn-secundario" id="btn-config-galeria">Configurações</button>
+      <button class="btn btn-secundario" id="btn-selecionar">Selecionar</button>
     </div>
 
+    <div id="barra-selecao" style="display:none">
+      <strong id="qtd-selecionadas">0 selecionadas</strong>
+      <button class="mini-btn" type="button" id="sel-todas">Selecionar todas</button>
+      <select id="sel-pasta" aria-label="Pasta de destino"></select>
+      <button class="mini-btn" type="button" id="sel-mover">Mover para a pasta</button>
+      <button class="mini-btn" type="button" id="sel-copiar">Copiar para a pasta</button>
+      <button class="mini-btn mini-perigo" type="button" id="sel-excluir">Excluir selecionadas</button>
+      <button class="mini-btn" type="button" id="sel-cancelar">Cancelar</button>
+    </div>
     <div class="grade" id="grade-imagens"></div>
     <p class="vazio" id="vazio-imagens" style="display:none">Esta galeria ainda não tem imagens. Clique em “Enviar” para subir a primeira.</p>
   </section>
@@ -259,7 +269,7 @@
   </div>
 </div>
 
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

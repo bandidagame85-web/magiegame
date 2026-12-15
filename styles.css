@@ -148,3 +148,13 @@ p { line-height: 1.5; }
 
 /* Doação: caixinha da chave Pix */
 .chave-pix { background: #f3e8ff; border: 1px solid #d8b4fe; border-radius: 8px; padding: 12px; word-break: break-all; font-weight: bold; }
+
+/* Seleção em lote */
+#barra-selecao { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#f3eefc; border:1px solid #d9c8f5; border-radius:10px; padding:10px; margin:12px 0; }
+#barra-selecao select { padding:6px; border-radius:5px; border:1px solid #d9c8f5; max-width:220px; }
+.mini-perigo { background:#fee2e2 !important; border-color:#fca5a5 !important; color:#991b1b !important; }
+.quadrado { position:relative; }
+.quadrado .caixinha { display:none; position:absolute; top:8px; left:8px; width:28px; height:28px; border-radius:6px; background:#fff; border:2px solid var(--roxo); color:#fff; font-weight:bold; text-align:center; line-height:24px; z-index:2; }
+.quadrado .caixinha { display:block; cursor:pointer; }
+.quadrado.selecionada { outline:3px solid var(--roxo); outline-offset:-3px; }
+.quadrado.selecionada .caixinha { background:var(--roxo); }
