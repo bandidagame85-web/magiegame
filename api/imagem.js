@@ -79,7 +79,7 @@ module.exports = async function (req, res) {
   try {
     const pedido = cabecalhoAssinado(caminho);
     const r = await fetch(pedido.url, { headers: pedido.headers });
-    if (!r.ok) return res.status(404).send('Imagem não encontrada.');
+    if (!r.ok) { const detalhe = (await r.text()).slice(0, 500); return res.status(404).send('Imagem não encontrada. Cofre respondeu ' + r.status + ': ' + detalhe); }
     const tipo = r.headers.get('content-type') || 'image/jpeg';
     const buf = Buffer.from(await r.arrayBuffer());
     res.setHeader('Content-Type', tipo);
