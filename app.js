@@ -204,9 +204,16 @@ async function carregarGalerias() {
   galerias.forEach(function (g) { g._total = '…'; g._capa = null; });
   mostrarGalerias(); // mostra as pastas já, sem esperar as capas
   // Uma consulta só para todas as imagens (antes era uma por pasta: demorava muito)
-  const imgs = await sb.from('images').select('gallery_id,file_path,is_cover').eq('user_id', usuario.id);
+  // Busca em páginas de 1000: sem isso o banco corta a lista e pasta aparece zerada
+  const todas = [];
+  for (let inicio = 0; ; inicio += 1000) {
+    const imgs = await sb.from('images').select('gallery_id,file_path,is_cover').eq('user_id', usuario.id).range(inicio, inicio + 999);
+    if (imgs.error || !imgs.data || !imgs.data.length) break;
+    todas.push.apply(todas, imgs.data);
+    if (imgs.data.length < 1000) break;
+  }
   const porGaleria = {};
-  (imgs.data || []).forEach(function (i) { (porGaleria[i.gallery_id] = porGaleria[i.gallery_id] || []).push(i); });
+  todas.forEach(function (i) { (porGaleria[i.gallery_id] = porGaleria[i.gallery_id] || []).push(i); });
   galerias.forEach(function (g) {
     const lista = porGaleria[g.id] || [];
     g._total = lista.length;
