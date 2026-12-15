@@ -37,6 +37,31 @@ function urlPublica(path) {
 }
 // Envia pro cofre grande (10 GB grátis). Se ele não estiver ligado ou falhar,
 // devolve null e o envio cai no armazenamento antigo, sem perder a imagem.
+
+function urlMiniatura(path) {
+  const url = urlPublica(path);
+  if (url.indexOf('/api/imagem?c=') !== -1) return url + '.mini.jpg';
+  return url;
+}
+async function subirMiniatura(caminho, blob, token) {
+  try {
+    if (!blob || (blob.type && blob.type.indexOf('image/') !== 0)) return;
+    const bmp = await createImageBitmap(blob);
+    const escala = Math.min(1, 480 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bmp.width * escala));
+    canvas.height = Math.max(1, Math.round(bmp.height * escala));
+    canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const mini = await new Promise(function (res) { canvas.toBlob(res, 'image/jpeg', 0.82); });
+    if (!mini) return;
+    await fetch('/api/subir?c=' + encodeURIComponent(caminho + '.mini.jpg'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'image/jpeg', Authorization: 'Bearer ' + token },
+      body: mini
+    });
+  } catch (e) { /* miniatura é economia, não pode travar o envio */ }
+}
+
 async function subirParaCofre(caminho, blob, tipo) {
   try {
     const sessao = await sb.auth.getSession();
@@ -49,7 +74,7 @@ async function subirParaCofre(caminho, blob, tipo) {
         headers: { 'Content-Type': tipo || 'image/jpeg', Authorization: 'Bearer ' + token },
         body: blob
       });
-      if (rs.ok) return (await rs.json()).urlPublica;
+      if (rs.ok) { const u = (await rs.json()).urlPublica; await subirMiniatura(caminho, blob, token); return u; }
     }
     const r = await fetch('/api/cofre', {
       method: 'POST',
@@ -64,6 +89,7 @@ async function subirParaCofre(caminho, blob, tipo) {
       body: blob
     });
     if (!envio.ok) return null;
+    await subirMiniatura(caminho, blob, token);
     return links.urlPublica;
   } catch (e) { return null; }
 }
@@ -185,7 +211,8 @@ async function carregarGalerias() {
     const lista = porGaleria[g.id] || [];
     g._total = lista.length;
     const capa = lista.find(function (i) { return i.is_cover; }) || lista[0];
-    g._capa = capa ? urlPublica(capa.file_path) : null;
+    g._capa = capa ? urlMiniatura(capa.file_path) : null;
+    g._capaCheia = capa ? urlPublica(capa.file_path) : null;
   });
   mostrarGalerias();
 }
@@ -200,7 +227,7 @@ function mostrarGalerias() {
     const botao = document.createElement('div');
     botao.className = 'quadrado';
     botao.innerHTML =
-      (g._capa ? '<img loading="lazy" decoding="async" src="' + g._capa + '" alt="">' : '<div class="capa-vazia">Sem capa</div>') +
+      (g._capa ? '<img loading="lazy" decoding="async" src="' + g._capa + '" onerror="this.onerror=null;this.src=\'' + (g._capaCheia || '') + '\'" alt="">' : '<div class="capa-vazia">Sem capa</div>') +
       '<div class="info"><div class="nome"></div><div class="contagem">' + g._total + ' imagem(ns)</div></div>' +
       '<div class="acoes"><button class="mini-btn" type="button">Configurações</button></div>';
     botao.querySelector('.nome').textContent = g.name;
@@ -309,7 +336,7 @@ function mostrarImagens() {
     cartao.className = 'quadrado';
     cartao.innerHTML =
       '<div class="caixinha">✓</div>' +
-      '<img loading="lazy" decoding="async" src="' + url + '" alt="">' +
+      '<img loading="lazy" decoding="async" src="' + urlMiniatura(img.file_path) + '" onerror="this.onerror=null;this.src=\'' + url + '\'" alt="">' +
       '<div class="info"><div class="nome"></div></div>' +
       '<div class="acoes">' +
       '<button class="mini-btn" type="button" data-a="config">Configurações</button>' +
