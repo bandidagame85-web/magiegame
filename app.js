@@ -722,7 +722,7 @@ function abrirCompartilhar(url, nome) {
   const formatos = [
     ['Link do FotoMagia', linkMagie, '#7c3aed'],
     ['Link', url, '#2563eb'],
-    ['Link direto', url, '#0d9488'],
+    ['Link direto', url, '#000000'],
     ['Markdown (texto)', '[' + nome + '](' + url + ')', '#ea580c'],
     ['Markdown (imagem)', '![' + nome + '](' + url + ')', '#db2777'],
     ['Miniatura para fóruns', '[url=' + url + '][img]' + mini + '[/img][/url]', '#16a34a'],
