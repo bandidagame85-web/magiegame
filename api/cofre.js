@@ -1,6 +1,8 @@
 // Cofre grande do FotoMagia (Backblaze B2, primeiros 10 GB grátis).
 // O navegador pede aqui um link assinado e envia a imagem direto pro cofre.
 // As chaves do cofre ficam só nas variáveis do servidor (Vercel), nunca no site.
+// Ao apagar, apaga também a cópia do Tigris (cofre novo, sem cota diária),
+// pra imagem apagada não continuar viva no outro cofre.
 const crypto = require('crypto');
 
 function sha256(texto) {
@@ -47,6 +49,34 @@ function linkAssinado(metodo, caminho) {
   };
 }
 
+// Apaga a cópia do Tigris pelo servidor (assinatura SigV4, região "auto").
+async function apagarDoTigris(caminho) {
+  if (!process.env.TIGRIS_KEY_ID || !process.env.TIGRIS_SECRET_KEY || !process.env.TIGRIS_BUCKET) return;
+  const host = process.env.TIGRIS_BUCKET + '.t3.storage.dev';
+  const iso = new Date().toISOString().replace(/[-:]/g, '');
+  const data = iso.slice(0, 8);
+  const carimbo = data + 'T' + iso.slice(9, 15) + 'Z';
+  const escopo = data + '/auto/s3/aws4_request';
+  const uri = '/' + caminho.split('/').map(codificar).join('/');
+  const cabecalhos = 'host:' + host + '\nx-amz-content-sha256:UNSIGNED-PAYLOAD\nx-amz-date:' + carimbo + '\n';
+  const assinados = 'host;x-amz-content-sha256;x-amz-date';
+  const pedidoCanonico = ['DELETE', uri, '', cabecalhos, assinados, 'UNSIGNED-PAYLOAD'].join('\n');
+  const paraAssinar = ['AWS4-HMAC-SHA256', carimbo, escopo, sha256(pedidoCanonico)].join('\n');
+  let chave = hmac('AWS4' + process.env.TIGRIS_SECRET_KEY, data);
+  chave = hmac(chave, 'auto');
+  chave = hmac(chave, 's3');
+  chave = hmac(chave, 'aws4_request');
+  const assinatura = crypto.createHmac('sha256', chave).update(paraAssinar, 'utf8').digest('hex');
+  await fetch('https://' + host + uri, {
+    method: 'DELETE',
+    headers: {
+      Authorization: 'AWS4-HMAC-SHA256 Credential=' + process.env.TIGRIS_KEY_ID + '/' + escopo + ', SignedHeaders=' + assinados + ', Signature=' + assinatura,
+      'x-amz-content-sha256': 'UNSIGNED-PAYLOAD',
+      'x-amz-date': carimbo
+    }
+  });
+}
+
 module.exports = async function (req, res) {
   if (req.method !== 'POST') return res.status(405).json({ erro: 'Método não permitido.' });
   if (!process.env.B2_KEY_ID || !process.env.B2_APP_KEY || !process.env.B2_BUCKET || !process.env.B2_REGION) {
@@ -68,6 +98,9 @@ module.exports = async function (req, res) {
     // Cada pessoa só mexe na própria pasta do cofre.
     if (!caminho || caminho.indexOf(usuario.id + '/') !== 0 || caminho.indexOf('..') !== -1) {
       return res.status(400).json({ erro: 'Caminho inválido.' });
+    }
+    if (acao === 'DELETE') {
+      try { await apagarDoTigris(caminho); } catch (e) { /* apagar o registro continua */ }
     }
     const links = linkAssinado(acao, caminho);
     return res.status(200).json(links);
