@@ -327,7 +327,7 @@ async function carregarImagens() {
   const r = await sb.from('images').select('*').eq('gallery_id', galeriaAtual.id).order('created_at', { ascending: false });
   if (r.error) return erro('Não consegui carregar as imagens: ' + r.error.message);
   const agora = new Date();
-  imagensAtuais = (r.data || []).filter(function (i) { return !i.expires_at || new Date(i.expires_at) > agora; });
+  imagensAtuais = r.data || []; // sem prazo: nenhuma imagem some por tempo
   $('total-imagens').textContent = '(' + imagensAtuais.length + ' imagens)';
   mostrarImagens();
 }
@@ -421,7 +421,7 @@ $('sel-copiar').addEventListener('click', async function () {
         if (up.error) throw new Error(up.error.message);
         guardadoEm = caminho;
       }
-      const ins = await sb.from('images').insert({ user_id: usuario.id, gallery_id: destino, file_name: img.file_name, file_path: guardadoEm, original_name: img.original_name, size_bytes: blob.size, mime_type: blob.type || img.mime_type, expires_at: img.expires_at });
+      const ins = await sb.from('images').insert({ user_id: usuario.id, gallery_id: destino, file_name: img.file_name, file_path: guardadoEm, original_name: img.original_name, size_bytes: blob.size, mime_type: blob.type || img.mime_type, expires_at: null });
       if (ins.error) throw new Error(ins.error.message);
       feitas++;
     } catch (e) { erro('Erro ao copiar ' + (img.file_name || '') + ': ' + e.message); }
@@ -519,7 +519,6 @@ async function enviarArquivos(arquivos) {
   const gid = $('enviar-galeria').value;
   if (!gid) return erro('Escolha uma galeria primeiro.');
   const maxLado = parseInt($('tamanho').value, 10);
-  const validadeSeg = $('validade').value ? parseInt($('validade').value, 10) : null;
   for (const arquivo of arquivos) {
     $('status-envio').textContent = 'Enviando ' + arquivo.name + '…';
     try {
@@ -532,7 +531,7 @@ async function enviarArquivos(arquivos) {
         if (up.error) throw new Error(up.error.message);
         guardadoEm = caminho;
       }
-      const expires = validadeSeg ? new Date(Date.now() + validadeSeg * 1000).toISOString() : null;
+      const expires = null; // sem prazo de validade, sempre
       const ins = await sb.from('images').insert({
         user_id: usuario.id,
         gallery_id: gid,
