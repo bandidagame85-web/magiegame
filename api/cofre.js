@@ -51,8 +51,8 @@ function linkAssinado(metodo, caminho) {
 
 // Apaga a cópia do Tigris pelo servidor (assinatura SigV4, região "auto").
 async function apagarDoTigris(caminho) {
-  if (!process.env.TIGRIS_KEY_ID || !process.env.TIGRIS_SECRET_KEY || !process.env.TIGRIS_BUCKET) return;
-  const host = process.env.TIGRIS_BUCKET + '.t3.storage.dev';
+  if (!(process.env.TIGRIS_KEY_ID||'').trim() || !(process.env.TIGRIS_SECRET_KEY||'').trim() || !(process.env.TIGRIS_BUCKET||'').trim()) return;
+  const host = (process.env.TIGRIS_BUCKET||'').trim() + '.t3.storage.dev';
   const iso = new Date().toISOString().replace(/[-:]/g, '');
   const data = iso.slice(0, 8);
   const carimbo = data + 'T' + iso.slice(9, 15) + 'Z';
@@ -62,7 +62,7 @@ async function apagarDoTigris(caminho) {
   const assinados = 'host;x-amz-content-sha256;x-amz-date';
   const pedidoCanonico = ['DELETE', uri, '', cabecalhos, assinados, 'UNSIGNED-PAYLOAD'].join('\n');
   const paraAssinar = ['AWS4-HMAC-SHA256', carimbo, escopo, sha256(pedidoCanonico)].join('\n');
-  let chave = hmac('AWS4' + process.env.TIGRIS_SECRET_KEY, data);
+  let chave = hmac('AWS4' + (process.env.TIGRIS_SECRET_KEY||'').trim(), data);
   chave = hmac(chave, 'auto');
   chave = hmac(chave, 's3');
   chave = hmac(chave, 'aws4_request');
@@ -70,7 +70,7 @@ async function apagarDoTigris(caminho) {
   await fetch('https://' + host + uri, {
     method: 'DELETE',
     headers: {
-      Authorization: 'AWS4-HMAC-SHA256 Credential=' + process.env.TIGRIS_KEY_ID + '/' + escopo + ', SignedHeaders=' + assinados + ', Signature=' + assinatura,
+      Authorization: 'AWS4-HMAC-SHA256 Credential=' + (process.env.TIGRIS_KEY_ID||'').trim() + '/' + escopo + ', SignedHeaders=' + assinados + ', Signature=' + assinatura,
       'x-amz-content-sha256': 'UNSIGNED-PAYLOAD',
       'x-amz-date': carimbo
     }

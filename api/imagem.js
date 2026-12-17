@@ -19,13 +19,13 @@ function codificar(texto) {
 
 function cofres() {
   const lista = [];
-  if (process.env.TIGRIS_KEY_ID && process.env.TIGRIS_SECRET_KEY && process.env.TIGRIS_BUCKET) {
+  if ((process.env.TIGRIS_KEY_ID||'').trim() && (process.env.TIGRIS_SECRET_KEY||'').trim() && (process.env.TIGRIS_BUCKET||'').trim()) {
     lista.push({
       nome: 'tigris',
-      keyId: process.env.TIGRIS_KEY_ID,
-      appKey: process.env.TIGRIS_SECRET_KEY,
+      keyId: (process.env.TIGRIS_KEY_ID||'').trim(),
+      appKey: (process.env.TIGRIS_SECRET_KEY||'').trim(),
       regiao: 'auto',
-      host: process.env.TIGRIS_BUCKET + '.t3.storage.dev'
+      host: (process.env.TIGRIS_BUCKET||'').trim() + '.t3.storage.dev'
     });
   }
   if (process.env.B2_KEY_ID && process.env.B2_APP_KEY && process.env.B2_BUCKET && process.env.B2_REGION) {
