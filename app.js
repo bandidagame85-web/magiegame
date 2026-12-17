@@ -139,6 +139,8 @@ async function iniciar() {
   perfil = p.data || { display_name: usuario.email.split('@')[0] };
   $('nome-usuario').textContent = perfil.display_name || usuario.email;
   await carregarGalerias();
+  const m = window.location.hash.match(/galeria=([^&]+)/);
+  if (m) { const g = galerias.find(function (x) { return x.id === decodeURIComponent(m[1]); }); if (g) await abrirGaleria(g); }
 }
 
 // ---------- Conta ----------
@@ -308,6 +310,7 @@ $('btn-excluir-galeria-modal').addEventListener('click', async function () {
 async function abrirGaleria(g) {
   if (modoSelecao) sairSelecao();
   galeriaAtual = g;
+  history.replaceState(null, '', '#galeria=' + encodeURIComponent(g.id));
   $('tela-galerias').style.display = 'none';
   $('tela-galeria').style.display = 'block';
   $('nome-galeria-atual').textContent = g.name;
@@ -318,6 +321,7 @@ async function abrirGaleria(g) {
 $('voltar-galerias').addEventListener('click', async function (e) {
   e.preventDefault();
   galeriaAtual = null;
+  history.replaceState(null, '', window.location.pathname);
   $('tela-galeria').style.display = 'none';
   $('tela-galerias').style.display = 'block';
   await carregarGalerias();
