@@ -82,6 +82,7 @@ p { line-height: 1.5; }
 .barra-acoes input[type="search"] { flex: 1; min-width: 180px; padding: 12px; border: 2px solid #d9c8f5; border-radius: 8px; font-size: 15px; background: #fff; }
 .barra-acoes input[type="search"]:focus { outline: none; border-color: var(--roxo); box-shadow: 0 0 0 3px rgba(124, 58, 237, .18); }
 .grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+#grade-imagens { grid-template-columns: repeat(6, 1fr); gap: 12px; }
 @media (max-width: 800px) { .grade { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 420px) { .grade { grid-template-columns: 1fr; } }
 .quadrado { background: #fff; border: 1px solid #e3d9f7; border-radius: 12px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; box-shadow: 0 2px 8px rgba(76, 29, 149, .10); transition: transform .15s, box-shadow .15s, border-color .15s; }
