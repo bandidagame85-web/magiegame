@@ -328,10 +328,13 @@ $('voltar-galerias').addEventListener('click', async function (e) {
 });
 
 async function carregarImagens() {
-  const r = await sb.from('images').select('*').eq('gallery_id', galeriaAtual.id).order('created_at', { ascending: false });
-  if (r.error) return erro('Não consegui carregar as imagens: ' + r.error.message);
-  const agora = new Date();
-  imagensAtuais = r.data || []; // sem prazo: nenhuma imagem some por tempo
+  imagensAtuais = [];
+  for (let inicio = 0; ; inicio += 1000) {
+    const r = await sb.from('images').select('*').eq('gallery_id', galeriaAtual.id).order('created_at', { ascending: false }).range(inicio, inicio + 999);
+    if (r.error) return erro('Não consegui carregar as imagens: ' + r.error.message);
+    imagensAtuais = imagensAtuais.concat(r.data || []);
+    if (!r.data || r.data.length < 1000) break;
+  }
   $('total-imagens').textContent = '(' + imagensAtuais.length + ' imagens)';
   mostrarImagens();
 }
