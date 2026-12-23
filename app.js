@@ -404,6 +404,11 @@ $('sel-todas').addEventListener('click', function () {
   imagensAtuais.forEach(function (i) { selecionadas.add(i.id); });
   atualizarBarraSelecao(); mostrarImagens();
 });
+$('sel-500').addEventListener('click', function () {
+  selecionadas.clear();
+  imagensAtuais.slice(0, 500).forEach(function (i) { selecionadas.add(i.id); });
+  atualizarBarraSelecao(); mostrarImagens();
+});
 function imagensSelecionadas() { return imagensAtuais.filter(function (i) { return selecionadas.has(i.id); }); }
 $('sel-mover').addEventListener('click', async function () {
   const lista = imagensSelecionadas(); if (!lista.length) return erro('Selecione pelo menos uma imagem.');
