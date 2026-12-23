@@ -32,7 +32,7 @@ function ok(msg) {
 }
 function urlPublica(path) {
   // Imagem no cofre grande já guarda o link direto completo.
-  if (path && path.indexOf('http') === 0) return path;
+  if (path && path.indexOf('http') === 0) return path.replace('https://magiegame.vercel.app', window.location.origin);
   return sb.storage.from('images').getPublicUrl(path).data.publicUrl;
 }
 // Envia pro cofre grande (10 GB grátis). Se ele não estiver ligado ou falhar,
