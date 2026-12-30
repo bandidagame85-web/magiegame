@@ -469,17 +469,63 @@ $('sel-excluir').addEventListener('click', async function () {
 
 $('btn-config-galeria').addEventListener('click', function () { if (galeriaAtual) configurarGaleria(galeriaAtual); });
 
-$('btn-baixar-galeria').addEventListener('click', function () {
+// v23: Baixar galeria gera UM zip com os nomes originais (cópia de segurança)
+const tabelaCrc = (function () {
+  const t = [];
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = tabelaCrc[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+$('btn-baixar-galeria').addEventListener('click', async function () {
   if (!imagensAtuais.length) return erro('Esta galeria não tem imagens para baixar.');
-  // Sem servidor de zip no plano grátis: baixa uma por uma.
-  imagensAtuais.forEach(function (img) {
-    const a = document.createElement('a');
-    a.href = urlPublica(img.file_path);
-    a.download = img.file_name || img.original_name || 'imagem';
-    a.target = '_blank';
-    a.click();
-  });
-  ok('Abrindo o download das imagens, uma por uma.');
+  const btn = $('btn-baixar-galeria'); btn.disabled = true;
+  const enc = new TextEncoder();
+  const partes = [], central = [];
+  let deslocamento = 0, feitas = 0, falhas = 0;
+  const usados = {};
+  for (const img of imagensAtuais) {
+    try {
+      const resp = await fetch(urlPublica(img.file_path));
+      if (!resp.ok) throw new Error('nao abriu');
+      const dados = new Uint8Array(await resp.arrayBuffer());
+      let nome = img.file_name || img.original_name || 'imagem.png';
+      if (usados[nome]) { const p = nome.lastIndexOf('.'); nome = (p > 0 ? nome.slice(0, p) + '-' + (++usados[nome]) + nome.slice(p) : nome + '-' + (++usados[nome])); }
+      else usados[nome] = 1;
+      const nomeBytes = enc.encode(nome);
+      const crc = crc32(dados);
+      const cab = new DataView(new ArrayBuffer(30));
+      cab.setUint32(0, 0x04034b50, true); cab.setUint16(4, 20, true); cab.setUint16(6, 0x0800, true);
+      cab.setUint16(8, 0, true); cab.setUint16(10, 0, true); cab.setUint16(12, 0x21, true);
+      cab.setUint32(14, crc, true); cab.setUint32(18, dados.length, true); cab.setUint32(22, dados.length, true);
+      cab.setUint16(26, nomeBytes.length, true); cab.setUint16(28, 0, true);
+      partes.push(new Uint8Array(cab.buffer), nomeBytes, dados);
+      const cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint16(8, 0x0800, true);
+      cen.setUint16(10, 0, true); cen.setUint16(12, 0, true); cen.setUint16(14, 0x21, true);
+      cen.setUint32(16, crc, true); cen.setUint32(20, dados.length, true); cen.setUint32(24, dados.length, true);
+      cen.setUint16(28, nomeBytes.length, true); cen.setUint32(42, deslocamento, true);
+      central.push(new Uint8Array(cen.buffer), nomeBytes);
+      deslocamento += 30 + nomeBytes.length + dados.length;
+      feitas++;
+    } catch (e) { falhas++; }
+    if ((feitas + falhas) % 25 === 0) ok('Preparando o zip: ' + (feitas + falhas) + ' de ' + imagensAtuais.length + '...');
+  }
+  const tamCentral = central.reduce(function (s, p) { return s + p.length; }, 0);
+  const fim = new DataView(new ArrayBuffer(22));
+  fim.setUint32(0, 0x06054b50, true); fim.setUint16(8, feitas, true); fim.setUint16(10, feitas, true);
+  fim.setUint32(12, tamCentral, true); fim.setUint32(16, deslocamento, true);
+  const zip = new Blob(partes.concat(central, [new Uint8Array(fim.buffer)]), { type: 'application/zip' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(zip);
+  a.download = (galeriaAtual && galeriaAtual.name ? galeriaAtual.name : 'galeria') + '.zip';
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  btn.disabled = false;
+  ok('Zip pronto: ' + feitas + ' imagem(ns) com os nomes originais' + (falhas ? ', ' + falhas + ' não abriram e ficaram de fora' : '') + '.');
 });
 
 $('btn-compartilhar-galeria').addEventListener('click', function () {
