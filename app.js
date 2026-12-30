@@ -1,3 +1,41 @@
+function confirmarExclusao(texto) {
+  return new Promise(function (resolve) {
+    const fundo = document.createElement('div');
+    fundo.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px';
+    const caixa = document.createElement('div');
+    caixa.style.cssText = 'background:#fff;color:#111;border-radius:16px;padding:24px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)';
+    const pergunta = document.createElement('p');
+    pergunta.textContent = texto;
+    pergunta.style.cssText = 'font-size:19px;line-height:1.45;margin:0 0 20px';
+    const botoes = document.createElement('div');
+    botoes.style.cssText = 'display:flex;gap:12px;justify-content:center;flex-wrap:wrap';
+    const cancelar = document.createElement('button');
+    cancelar.type = 'button';
+    cancelar.textContent = 'Cancelar';
+    cancelar.style.cssText = 'font-size:17px;padding:12px 22px;border-radius:10px;border:2px solid #555;background:#fff;color:#111;cursor:pointer';
+    const excluir = document.createElement('button');
+    excluir.type = 'button';
+    excluir.textContent = 'Sim, excluir';
+    excluir.style.cssText = 'font-size:17px;padding:12px 22px;border-radius:10px;border:2px solid #b91c1c;background:#b91c1c;color:#fff;cursor:pointer';
+    function fechar(resposta) {
+      document.removeEventListener('keydown', aoTeclar);
+      fundo.remove();
+      resolve(resposta);
+    }
+    function aoTeclar(e) { if (e.key === 'Escape') fechar(false); }
+    cancelar.addEventListener('click', function () { fechar(false); });
+    excluir.addEventListener('click', function () { fechar(true); });
+    fundo.addEventListener('click', function (e) { if (e.target === fundo) fechar(false); });
+    document.addEventListener('keydown', aoTeclar);
+    botoes.appendChild(cancelar);
+    botoes.appendChild(excluir);
+    caixa.appendChild(pergunta);
+    caixa.appendChild(botoes);
+    fundo.appendChild(caixa);
+    document.body.appendChild(fundo);
+    cancelar.focus();
+  });
+}
 // ============================================================
 // FotoMagia — aplicativo (Minhas imagens)
 // Usa Supabase Auth + Postgres + Storage.
@@ -288,7 +326,7 @@ $('btn-salvar-galeria').addEventListener('click', async function () {
 });
 
 async function removerGaleria(g) {
-  if (!confirm('Remover a galeria "' + g.name + '" e TODAS as imagens dela? Isso não tem volta.')) return;
+  if (!(await confirmarExclusao('Remover a galeria "' + g.name + '" e TODAS as imagens dela? Isso não tem volta.'))) return;
   const r = await sb.from('galleries').delete().eq('id', g.id);
   if (r.error) return erro(r.error.message);
   if (galeriaAtual && galeriaAtual.id === g.id) {
@@ -457,7 +495,7 @@ $('sel-copiar').addEventListener('click', async function () {
 });
 $('sel-excluir').addEventListener('click', async function () {
   const lista = imagensSelecionadas(); if (!lista.length) return erro('Selecione pelo menos uma imagem.');
-  if (!confirm('Excluir ' + lista.length + ' imagem(ns) de uma vez? Isso não tem volta.')) return;
+  if (!(await confirmarExclusao('Excluir ' + lista.length + ' imagem(ns) de uma vez? Isso não tem volta.'))) return;
   for (const img of lista) {
     if (img.file_path && img.file_path.indexOf('http') === 0) await apagarDoCofre(img.file_path);
     else if (img.file_path) await sb.storage.from('images').remove([img.file_path]);
@@ -774,7 +812,7 @@ $('btn-remover-imagem-modal').addEventListener('click', async function () {
 });
 
 async function removerImagem(img) {
-  if (!confirm('Remover esta imagem? Isso não tem volta.')) return;
+  if (!(await confirmarExclusao('Remover esta imagem? Isso não tem volta.'))) return;
   if (img.file_path && img.file_path.indexOf('http') === 0) await apagarDoCofre(img.file_path);
   else await sb.storage.from('images').remove([img.file_path]);
   const r = await sb.from('images').delete().eq('id', img.id);
