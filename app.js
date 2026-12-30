@@ -15,6 +15,7 @@ let galeriaAtual = null;
 let modoSelecao = false;
 let selecionadas = new Set();
 let indiceView = 0;
+let imagensVisiveis = 60; // mostra em lotes: pasta de 500 nao trava a abertura
 let imagemEmEdicao = null;
 
 function $(id) { return document.getElementById(id); }
@@ -209,7 +210,7 @@ async function carregarGalerias() {
   // Busca em páginas de 1000: sem isso o banco corta a lista e pasta aparece zerada
   const todas = [];
   for (let inicio = 0; ; inicio += 1000) {
-    const imgs = await sb.from('images').select('gallery_id,file_path,is_cover').eq('user_id', usuario.id).range(inicio, inicio + 999);
+    const imgs = await sb.from('images').select('gallery_id,file_path,is_cover').eq('user_id', usuario.id).order('id', { ascending: true }).range(inicio, inicio + 999);
     if (imgs.error || !imgs.data || !imgs.data.length) break;
     todas.push.apply(todas, imgs.data);
     if (imgs.data.length < 1000) break;
@@ -328,9 +329,10 @@ $('voltar-galerias').addEventListener('click', async function (e) {
 });
 
 async function carregarImagens() {
+  imagensVisiveis = 60;
   imagensAtuais = [];
   for (let inicio = 0; ; inicio += 1000) {
-    const r = await sb.from('images').select('*').eq('gallery_id', galeriaAtual.id).order('created_at', { ascending: false }).range(inicio, inicio + 999);
+    const r = await sb.from('images').select('*').eq('gallery_id', galeriaAtual.id).order('created_at', { ascending: false }).order('id', { ascending: false }).range(inicio, inicio + 999);
     if (r.error) return erro('Não consegui carregar as imagens: ' + r.error.message);
     imagensAtuais = imagensAtuais.concat(r.data || []);
     if (!r.data || r.data.length < 1000) break;
@@ -342,7 +344,7 @@ async function carregarImagens() {
 function mostrarImagens() {
   const grade = $('grade-imagens');
   grade.innerHTML = '';
-  const lista = imagensAtuais;
+  const lista = imagensAtuais.slice(0, imagensVisiveis);
   $('vazio-imagens').style.display = lista.length ? 'none' : 'block';
   lista.forEach(function (img, idx) {
     const url = urlPublica(img.file_path);
@@ -376,6 +378,19 @@ function mostrarImagens() {
     cartao.querySelector('[data-a="compartilhar"]').addEventListener('click', function (e) { e.stopPropagation(); abrirCompartilhar(url, img.file_name || img.original_name || 'Imagem'); });
     grade.appendChild(cartao);
   });
+  const antigo = document.getElementById('btn-mais-imagens');
+  if (antigo) antigo.remove();
+  if (imagensAtuais.length > imagensVisiveis) {
+    const mais = document.createElement('button');
+    mais.id = 'btn-mais-imagens';
+    mais.type = 'button';
+    mais.className = 'btn';
+    mais.style.display = 'block';
+    mais.style.margin = '18px auto';
+    mais.textContent = 'Mostrar mais imagens (' + imagensVisiveis + ' de ' + imagensAtuais.length + ')';
+    mais.addEventListener('click', function () { imagensVisiveis += 60; mostrarImagens(); });
+    grade.after(mais);
+  }
 }
 
 
